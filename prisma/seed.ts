@@ -154,6 +154,12 @@ async function main() {
     if (!exists) {
       await prisma.adminUser.create({ data: { email, name: "MuMê Yönetici", passwordHash: await bcrypt.hash(password, 12) } });
       console.log(`✔ Yönetici oluşturuldu: ${email}`);
+    } else if (process.env.ADMIN_PASSWORD_RESET === "evet") {
+      // Şifre unutulduğunda: Vercel'de ADMIN_PASSWORD'u yeni şifreyle güncelleyip ADMIN_PASSWORD_RESET=evet ekleyin,
+      // yeniden yayınlayın, giriş yaptıktan sonra ADMIN_PASSWORD_RESET değişkenini silin.
+      await prisma.adminUser.update({ where: { email }, data: { passwordHash: await bcrypt.hash(password, 12) } });
+      await prisma.rateLimit.deleteMany({ where: { key: { startsWith: "login:" } } }).catch(() => undefined);
+      console.log(`✔ Yönetici şifresi ortam değişkeninden sıfırlandı: ${email}`);
     } else {
       console.log(`• Yönetici zaten var: ${email}`);
     }
