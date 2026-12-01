@@ -7,6 +7,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { catalogV3 } from "./catalog-v3";
 
 const prisma = new PrismaClient();
 
@@ -263,6 +264,51 @@ async function main() {
     }
     await prisma.siteSetting.create({ data: { key: "migration_prices_v1", value: { at: new Date().toISOString(), count: unpriced.length } } });
     console.log(`✔ ${unpriced.length} ürüne geçici fiyat verildi (400–900 TL)`);
+  }
+
+  // 6) Tütsülükler ve Tasarım Mumlarımız — yeni fotoğraflarla iki kategori ve ürünleri (bir kez çalışır).
+  //    Fiyatlar işletme sahibinin isteğiyle geçici olarak 400–900 TL arası rastgele verilir.
+  const v3Flag = await prisma.siteSetting.findUnique({ where: { key: "migration_catalog_v3" } });
+  if (!v3Flag) {
+    const v3Cats = {
+      t: { name: "Tütsülükler", slug: "tutsulukler", description: "Geri akış, çubuk ve konik tütsüler için el yapımı ve ahşap tütsülükler.", sortOrder: 10 },
+      c: { name: "Tasarım Mumlarımız", slug: "tasarim-mumlarimiz", description: "Heykel, figür ve dokulu formlarda el yapımı tasarım mumlar.", sortOrder: 11 },
+    } as const;
+    const ids: Record<"t" | "c", string> = { t: "", c: "" };
+    for (const k of ["t", "c"] as const) {
+      const c = v3Cats[k];
+      const row = await prisma.category.upsert({ where: { slug: c.slug }, update: {}, create: c });
+      ids[k] = row.id;
+    }
+    let created = 0;
+    for (const p of catalogV3) {
+      const slug = slugify(p.name);
+      if (await prisma.product.findUnique({ where: { slug } })) continue;
+      const isIncense = p.cat === "t";
+      await prisma.product.create({
+        data: {
+          name: p.name,
+          slug,
+          shortDescription: isIncense
+            ? `El yapımı ${p.name.toLocaleLowerCase("tr-TR")}; tütsü anlarınıza dekoratif bir dokunuş.`
+            : `MuMê atölyesinde elde dökülen ${p.name.toLocaleLowerCase("tr-TR")}.`,
+          description: isIncense
+            ? "Evinizin köşesine sıcak bir hava katan bu tütsülük, MuMê koleksiyonunun bir parçasıdır.\n\nFotoğraftaki renk ve desenler örnektir; renk seçenekleri ve stok durumu için bize yazabilirsiniz."
+            : "Atölyemizde tek tek elde dökülen bu tasarım mum, hem dekor hem de hediye olarak sevdiklerinize sıcaklık taşır.\n\nEl yapımı olduğu için her mum fotoğraftakinden küçük farklılıklar gösterebilir. Farklı renk istekleriniz için bize yazabilirsiniz.",
+          priceCents: (400 + 50 * Math.floor(Math.random() * 11)) * 100,
+          stock: null,
+          colors: p.colors,
+          fragrances: [],
+          isFeatured: false,
+          isSample: false,
+          categoryId: ids[p.cat],
+          images: { create: p.imgs.map((img, i) => ({ url: `/photos/${img}.webp`, alt: p.name, sortOrder: i })) },
+        },
+      });
+      created++;
+    }
+    await prisma.siteSetting.create({ data: { key: "migration_catalog_v3", value: { at: new Date().toISOString(), created } } });
+    console.log(`✔ Tütsülükler ve Tasarım Mumlarımız: ${created} ürün eklendi`);
   }
 }
 
