@@ -97,13 +97,13 @@ export function Header({ announcement }: { announcement?: string }) {
             <ul className="space-y-1">
               {[{ href: "/", label: t.nav.home }, ...links].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="block rounded-xl px-3 py-3 font-serif text-xl text-espresso hover:bg-sand">
+                  <Link href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 font-serif text-xl text-espresso hover:bg-sand">
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link href="/workshoplar" className="btn-accent mt-3 w-full">
+            <Link href="/workshoplar" onClick={() => setOpen(false)} className="btn-accent mt-3 w-full">
               {t.cta.joinWorkshop}
             </Link>
           </nav>

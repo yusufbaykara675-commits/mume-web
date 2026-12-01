@@ -310,6 +310,46 @@ async function main() {
     await prisma.siteSetting.create({ data: { key: "migration_catalog_v3", value: { at: new Date().toISOString(), created } } });
     console.log(`✔ Tütsülükler ve Tasarım Mumlarımız: ${created} ürün eklendi`);
   }
+
+  // 7) Aynı tasarımın farklı fotoğraflarla ayrı ürün olarak eklenmiş hâllerini tek üründe birleştir.
+  //    İlk ürün (ve fiyatı) korunur; diğerlerinin fotoğrafları ve renkleri ona taşınır, kendileri silinir.
+  const mergeFlag = await prisma.siteSetting.findUnique({ where: { key: "migration_merge_v1" } });
+  if (!mergeFlag) {
+    const groups: { keep: string; from: string[]; rename?: string }[] = [
+      { keep: "kus-figurlu-kabartma-mum", from: ["armut-formlu-kabartma-mum"] },
+      { keep: "gozu-bagli-kadin-heykel-mum", from: ["gozu-bagli-kadin-mum-uclusu", "gozu-bagli-kadin-sutun-mum"] },
+      { keep: "orgu-desenli-kure-mum", from: ["orgu-desenli-sutun-mum"], rename: "Örgü Desenli Mum" },
+      { keep: "beyaz-hayalet-tutsuluk", from: ["siyah-hayalet-tutsuluk"], rename: "Hayalet Tütsülük" },
+      { keep: "maske-ve-el-tutsuluk-seti", from: ["mor-maske-ve-el-tutsuluk"], rename: "Maske ve El Tütsülük" },
+      { keep: "mermer-desenli-somine-tutsuluk", from: ["tugla-somine-tutsuluk"], rename: "Şömine Tütsülük" },
+    ];
+    let merged = 0;
+    for (const g of groups) {
+      const keep = await prisma.product.findUnique({ where: { slug: g.keep }, include: { images: true } });
+      if (!keep) continue;
+      const colors = [...keep.colors];
+      let order = keep.images.length;
+      for (const slug of g.from) {
+        const src = await prisma.product.findUnique({ where: { slug }, include: { images: { orderBy: { sortOrder: "asc" } } } });
+        if (!src) continue;
+        for (const img of src.images) {
+          await prisma.productImage.update({ where: { id: img.id }, data: { productId: keep.id, sortOrder: order++, alt: g.rename ?? keep.name } });
+        }
+        for (const c of src.colors) if (!colors.includes(c)) colors.push(c);
+        await prisma.product.delete({ where: { id: src.id } }); // sipariş kayıtları ürün adını ayrıca sakladığı için korunur
+        merged++;
+      }
+      const data: { colors: string[]; name?: string; slug?: string } = { colors };
+      if (g.rename) {
+        data.name = g.rename;
+        const newSlug = slugify(g.rename);
+        if (!(await prisma.product.findUnique({ where: { slug: newSlug } }))) data.slug = newSlug;
+      }
+      await prisma.product.update({ where: { id: keep.id }, data });
+    }
+    await prisma.siteSetting.create({ data: { key: "migration_merge_v1", value: { at: new Date().toISOString(), merged } } });
+    console.log(`✔ ${merged} tekrar eden ürün birleştirildi`);
+  }
 }
 
 main()
