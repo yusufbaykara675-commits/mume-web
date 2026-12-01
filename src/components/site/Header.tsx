@@ -8,6 +8,8 @@ import { CartButton } from "@/components/cart/CartButton";
 import { t } from "@/i18n";
 
 const links = [
+  { href: "/urunler?kategori=tutsulukler", label: "Tütsülükler" },
+  { href: "/urunler?kategori=tasarim-mumlarimiz", label: "Tasarım Mumlarımız" },
   { href: "/urunler", label: t.nav.shop },
   { href: "/workshoplar", label: t.nav.workshops },
   { href: "/hakkimizda", label: t.nav.about },
@@ -49,10 +51,10 @@ export function Header({ announcement }: { announcement?: string }) {
             </span>
           </Link>
 
-          <nav aria-label="Ana menü" className="hidden md:block">
-            <ul className="flex items-center gap-8">
+          <nav aria-label="Ana menü" className="hidden lg:block">
+            <ul className="flex items-center gap-6 xl:gap-8">
               {links.map((l) => {
-                const active = pathname === l.href || pathname.startsWith(l.href + "/");
+                const active = !l.href.includes("?") && (pathname === l.href || pathname.startsWith(l.href + "/"));
                 return (
                   <li key={l.href}>
                     <Link
@@ -69,12 +71,12 @@ export function Header({ announcement }: { announcement?: string }) {
           </nav>
 
           <div className="flex items-center gap-1">
-            <Link href="/workshoplar" className="btn-accent hidden px-5! py-2.5! lg:inline-flex">
+            <Link href="/workshoplar" className="btn-accent hidden px-5! py-2.5! xl:inline-flex">
               {t.cta.joinWorkshop}
             </Link>
             <CartButton />
             <button
-              className="rounded-full p-2.5 text-espresso hover:bg-sand md:hidden"
+              className="rounded-full p-2.5 text-espresso hover:bg-sand lg:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="mobil-menu"
@@ -89,7 +91,7 @@ export function Header({ announcement }: { announcement?: string }) {
 
         <div
           id="mobil-menu"
-          className={`overflow-hidden border-t border-sand bg-ivory transition-[max-height] duration-300 md:hidden ${open ? "max-h-96" : "max-h-0 border-transparent"}`}
+          className={`overflow-hidden border-t border-sand bg-ivory transition-[max-height] duration-300 lg:hidden ${open ? "max-h-[40rem]" : "max-h-0 border-transparent"}`}
         >
           <nav aria-label="Mobil menü" className="container-page py-4">
             <ul className="space-y-1">
