@@ -14,7 +14,7 @@ const csp = [
   "connect-src 'self'",
   "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'none'",
-  "form-action 'self'",
+  "form-action 'self' https://*.iyzipay.com",
   "base-uri 'self'",
   "object-src 'none'",
 ].join("; ");

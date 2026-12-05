@@ -17,6 +17,9 @@ import { getSetting } from "@/lib/settings";
 import { buildOrderMessage, buildReservationMessage, whatsappLink } from "@/lib/whatsapp";
 import { t } from "@/i18n";
 import { hasDatabase, PREVIEW_ORDER_MESSAGE } from "@/lib/demo";
+import { paymentsEnabled } from "@/lib/payments";
+import { finalizeIyzicoToken, startIyzicoPayment } from "@/lib/payments/checkout";
+import { shippingCentsFor } from "@/lib/shipping";
 
 function fieldErrors(err: z.ZodError) {
   return err.flatten().fieldErrors as Record<string, string[] | undefined>;
@@ -29,7 +32,7 @@ function fieldErrors(err: z.ZodError) {
 export async function createOrder(
   rawItems: unknown,
   rawForm: unknown,
-): Promise<FormResult<{ code: string; whatsappUrl: string | null }>> {
+): Promise<FormResult<{ code: string; whatsappUrl: string | null; paymentUrl?: string; redirectTo?: string }>> {
   if (!hasDatabase) return { ok: false, error: PREVIEW_ORDER_MESSAGE };
   const items = z.array(cartItemSchema).min(1, "Sepetiniz boş.").max(30).safeParse(rawItems);
   if (!items.success) return { ok: false, error: "Sepetiniz boş veya geçersiz." };
@@ -72,6 +75,19 @@ export async function createOrder(
   const f = form.data;
   const isCargo = f.deliveryMethod === "KARGO";
   const legal = await getSetting("legal");
+
+  // Kartla ödeme (iyzico): tutar tamamen sunucuda hesaplanır.
+  const payByCard = f.payWith === "KART";
+  let shippingCents = 0;
+  if (payByCard) {
+    if (!paymentsEnabled()) return { ok: false, error: "Kartla ödeme şu an kullanılamıyor. Lütfen WhatsApp ile sipariş verin." };
+    if (hasUnpriced || total <= 0)
+      return { ok: false, error: "Sepetinizde fiyatı belirlenmemiş ürün var; bu sipariş için WhatsApp ile devam edin." };
+    const s = shippingCentsFor(await getSetting("shipping"), f.deliveryMethod, total);
+    if (s === null)
+      return { ok: false, error: "Kargo ücreti henüz belirlenmediği için kargolu siparişlerde kartla ödeme yapılamıyor. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz." };
+    shippingCents = s;
+  }
   let order;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -85,7 +101,11 @@ export async function createOrder(
           address: isCargo ? f.address || null : null,
           deliveryMethod: f.deliveryMethod,
           note: f.note || null,
-          totalCents: total,
+          totalCents: total + shippingCents,
+          shippingCents,
+          paymentMethod: payByCard ? "KART" : "WHATSAPP",
+          paymentStatus: payByCard ? "BEKLIYOR" : "ODENMEDI",
+          paymentProvider: payByCard ? "iyzico" : null,
           hasUnpricedItems: hasUnpriced,
           kvkkConsent: true,
           marketingConsent: Boolean(f.marketingConsent),
@@ -106,9 +126,46 @@ export async function createOrder(
   }
   if (!order) return { ok: false, error: t.errors.generic };
 
+  if (payByCard) {
+    try {
+      const paymentUrl = await startIyzicoPayment(order, ip);
+      return { ok: true, data: { code: order.code, whatsappUrl: null, paymentUrl } };
+    } catch (err) {
+      console.error("iyzico ödeme başlatılamadı", order.code, err);
+      await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "BASARISIZ" } });
+      return { ok: true, data: { code: order.code, whatsappUrl: null, redirectTo: `/siparis/${order.code}` } };
+    }
+  }
+
   const business = await getSetting("business");
   const whatsappUrl = whatsappLink(business.whatsapp, buildOrderMessage(order));
   return { ok: true, data: { code: order.code, whatsappUrl } };
+}
+
+/** Sipariş sayfasından kartla ödemeyi yeniden dener. */
+export async function retryCardPayment(code: string): Promise<FormResult<{ paymentUrl: string }>> {
+  if (!hasDatabase || !paymentsEnabled()) return { ok: false, error: "Kartla ödeme şu an kullanılamıyor." };
+  const ip = await getClientIp();
+  if (!(await rateLimit(`payretry:${ip}`, 10, 60 * 60))) return { ok: false, error: t.errors.rateLimited };
+  const order = await prisma.order.findUnique({ where: { code: String(code).slice(0, 20) }, include: { items: true } });
+  if (!order || order.paymentMethod !== "KART" || order.status === "IPTAL") return { ok: false, error: "Sipariş bulunamadı." };
+  if (order.paymentStatus === "ODENDI") return { ok: false, error: "Bu siparişin ödemesi zaten alınmış." };
+  // Önceki deneme aslında başarılı olduysa yeniden ödeme açma.
+  if (order.paymentToken) {
+    try {
+      await finalizeIyzicoToken(order.paymentToken, { markFailure: false });
+      const fresh = await prisma.order.findUnique({ where: { id: order.id } });
+      if (fresh?.paymentStatus === "ODENDI") return { ok: false, error: "Bu siparişin ödemesi zaten alınmış." };
+    } catch (err) {
+      console.error("iyzico önceki deneme sorgulanamadı", order.code, err);
+    }
+  }
+  try {
+    return { ok: true, data: { paymentUrl: await startIyzicoPayment(order, ip) } };
+  } catch (err) {
+    console.error("iyzico ödeme yeniden başlatılamadı", order.code, err);
+    return { ok: false, error: "Ödeme sayfası şu an açılamadı. Lütfen biraz sonra tekrar deneyin veya WhatsApp ile bize yazın." };
+  }
 }
 
 // ------------------------------------------------------------------

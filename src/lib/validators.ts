@@ -45,9 +45,12 @@ export const checkoutSchema = z
       .boolean()
       .refine((v) => v === true, "Siparişi tamamlamak için Ön Bilgilendirme Formu'nu ve Mesafeli Satış Sözleşmesi'ni onaylamanız gerekir."),
     marketingConsent: z.boolean().optional(),
+    payWith: z.enum(["WHATSAPP", "KART"]),
     ...antiSpam,
   })
   .superRefine((v, ctx) => {
+    if (v.payWith === "KART" && !v.email)
+      ctx.addIssue({ code: "custom", path: ["email"], message: "Kartla ödeme için e-posta adresi gerekli (ödeme bilgilendirmesi gönderilir)." });
     if (v.deliveryMethod === "KARGO") {
       if (!v.city || v.city.length < 2) ctx.addIssue({ code: "custom", path: ["city"], message: "Şehir bilgisini girin." });
       if (!v.address || v.address.length < 10)

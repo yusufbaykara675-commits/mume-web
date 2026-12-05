@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getSetting, saveSetting } from "@/lib/settings";
 import { deleteImage, saveImage } from "@/lib/storage";
 import { normalizeWhatsapp } from "@/lib/whatsapp";
+import { parsePriceToCents } from "@/lib/format";
 import { DEFAULT_LEGAL_TEXTS, type LegalTextKey } from "@/lib/legal";
 import { bool, files, FormError, int, str, toErrorState, type ActionState } from "@/lib/form-data";
 
@@ -215,6 +216,19 @@ export async function saveLegal(_prev: ActionState, fd: FormData): Promise<Actio
 
     await saveSetting("legal", { sellerTitle, taxOffice, taxNumber, mersisNumber, paymentLogos, version, texts });
     return done("Yasal bilgiler ve ödeme logoları kaydedildi.");
+  } catch (err) {
+    return toErrorState(err);
+  }
+}
+
+export async function saveShipping(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    const feeCents = parsePriceToCents(str(fd, "fee", 20));
+    const freeOverCents = parsePriceToCents(str(fd, "freeOver", 20));
+    if ((feeCents !== null && feeCents < 0) || (freeOverCents !== null && freeOverCents < 0)) throw new FormError("Tutarlar negatif olamaz.");
+    await saveSetting("shipping", { feeCents, freeOverCents });
+    return done("Kargo ücreti kaydedildi.");
   } catch (err) {
     return toErrorState(err);
   }

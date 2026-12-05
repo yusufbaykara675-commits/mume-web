@@ -66,6 +66,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Badge tone={orderTone(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge>
             <Badge tone={order.paymentStatus === "ODENDI" ? "green" : "gray"}>{PAYMENT_STATUS_LABELS[order.paymentStatus]}</Badge>
           </div>
+          <p className="mb-4 text-sm text-ink/70">
+            Ödeme şekli: <strong>{order.paymentMethod === "KART" ? "Kartla (iyzico)" : "WhatsApp"}</strong>
+            {order.shippingCents > 0 && <> · Kargo: {formatPrice(order.shippingCents)}</>}
+            {order.paymentReference && <> · iyzico ödeme no: {order.paymentReference}</>}
+          </p>
+          {order.paymentMethod === "KART" && order.paymentStatus === "ODENDI" && (
+            <p className="mb-4 rounded-lg bg-olive/10 p-3 text-xs text-ink/70">Bu ödeme iyzico tarafından doğrulandı. İade gerekirse iyzico panelinden yapın, ardından buradan durumu &quot;İade edildi&quot; yapın.</p>
+          )}
           <AdminForm action={updateOrder}>
             <input type="hidden" name="id" value={order.id} />
             <label className="block">

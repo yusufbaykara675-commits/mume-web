@@ -1,19 +1,21 @@
-# Online ödeme entegrasyonu (ileride)
+# Online ödeme (iyzico)
 
-Şu an siparişler WhatsApp ile tamamlanıyor; ödeme alınmıyor ve hiçbir ödeme anahtarı istenmiyor.
+Kartla ödeme iyzico **Ortak Ödeme Sayfası (Checkout Form)** ile yapılır; kart bilgisi sitemize hiç gelmez.
 
-## Etkinleştirmek için
+## Akış
+1. Sepette "Kartla öde" seçilir → `createOrder` siparişi `BEKLIYOR` olarak kaydeder, tutarı (ürünler + kargo) sunucuda hesaplar.
+2. `initializeCheckoutForm` iyzico'dan ödeme sayfası adresi alır, müşteri oraya yönlendirilir.
+3. iyzico müşteriyi `/api/odeme/iyzico/callback` adresine `token` ile POST eder.
+4. `finalizeIyzicoToken` sonucu iyzico'dan sorgular, **yanıt imzasını**, sipariş kodunu, para birimini ve tutarı doğrular.
+   Yalnızca bundan sonra sipariş `ODENDI` olur. Dolandırıcılık incelemesindeki ödeme `BEKLIYOR` kalır.
+5. Müşteri `/siparis/[kod]` sayfasında sonucu görür; başarısızsa tekrar deneyebilir.
 
-1. iyzico veya PayTR ile üye iş yeri sözleşmesi yapın. Size **test (sandbox)** ve **canlı** anahtarlar verilir.
-2. `src/lib/payments/index.ts` içindeki `NotImplementedProvider` yerine seçtiğiniz sağlayıcının sınıfını yazın:
-   - `initialize()` → sağlayıcının resmi API'si ile ödeme formu/iframe başlatılır.
-   - `verifyCallback()` → sağlayıcının gönderdiği bildirimdeki imza/hash, gizli anahtarla **sunucuda** doğrulanır.
-3. `src/app/api/odeme/bildirim/[provider]/route.ts` dosyası bu doğrulamayı çağırır ve yalnızca doğrulama başarılıysa siparişi `ODENDI` yapar.
-4. Önce sandbox anahtarlarla test edin; canlıya geçince `.env` içinde `PAYMENT_PROVIDER` değerini ayarlayın.
+## Ortam değişkenleri (Vercel)
+| Değişken | Değer |
+|---|---|
+| `PAYMENT_PROVIDER` | `iyzico` (yoksa kartla ödeme kapalı) |
+| `IYZICO_API_KEY` | iyzico panelinden |
+| `IYZICO_SECRET_KEY` | iyzico panelinden (gizli) |
+| `IYZICO_BASE_URL` | Test: `https://sandbox-api.iyzipay.com` · Canlı: `https://api.iyzipay.com` |
 
-## Güvenlik kuralları
-
-- Ödeme başarılı sayfası **asla** tek başına "ödendi" anlamına gelmez; yalnızca doğrulanmış bildirim sayılır.
-- Tutar her zaman sunucuda, veritabanındaki fiyatlardan yeniden hesaplanır.
-- Kart bilgisi bu siteye hiç gelmez; sağlayıcının güvenli formunda girilir.
-- Gizli anahtarlar yalnızca sunucu ortam değişkenlerinde tutulur.
+Kargolu siparişlerde kartla ödeme için yönetim panelinde kargo ücreti girilmelidir (İçerik → Yasal metinler & iyzico).

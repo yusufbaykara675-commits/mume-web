@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
-import { addInstagramPost, removeInstagramPost, saveAbout, saveBusiness, saveHome, saveHours, saveLegal } from "@/actions/admin/content";
+import { addInstagramPost, removeInstagramPost, saveAbout, saveBusiness, saveHome, saveHours, saveLegal, saveShipping } from "@/actions/admin/content";
+import { paymentsEnabled, paymentsSandbox } from "@/lib/payments";
+import { formatPrice } from "@/lib/format";
 import { AdminForm, ConfirmSubmit, SubmitButton } from "@/components/admin/AdminForm";
 import { Checkbox, Input, PageHeader, Panel, Textarea } from "@/components/admin/ui";
 import { DEFAULT_LEGAL_TEXTS, LEGAL_PAGES, legalText, type LegalSlug } from "@/lib/legal";
@@ -25,7 +27,10 @@ const sections = [
 ] as const;
 
 export default async function ContentPage() {
-  const { business, hours, home, about, instagram, seo, legal } = await getSettings(["business", "hours", "home", "about", "instagram", "seo", "legal"]);
+  const { business, hours, home, about, instagram, seo, legal, shipping } = await getSettings(["business", "hours", "home", "about", "instagram", "seo", "legal", "shipping"]);
+  const cardOn = paymentsEnabled();
+  const cardSandbox = paymentsSandbox();
+  const centsToInput = (c: number | null) => (c === null ? "" : String(c / 100).replace(".", ","));
   const pricedProducts = hasDatabase ? await prisma.product.count({ where: { isActive: true, priceCents: { not: null } } }) : 0;
   const activeProducts = hasDatabase ? await prisma.product.count({ where: { isActive: true } }) : 0;
   const slugs = Object.keys(LEGAL_PAGES) as LegalSlug[];
@@ -213,6 +218,27 @@ export default async function ContentPage() {
               iyzico ayrıca sattığınız ürünler için gerekli izin ve belgeleri, başvuru sırasında vergi levhası ve kimlik/imza belgelerini ister.
               Online ödeme sözleşme ve teknik entegrasyon tamamlanana kadar kapalı kalır.
             </p>
+          </Panel>
+
+          <Panel title="Kartla ödeme (iyzico) ve kargo ücreti" className="mt-6">
+            <p className="text-sm">
+              Durum:{" "}
+              {cardOn ? (
+                <strong className={cardSandbox ? "text-terracotta" : "text-olive"}>{cardSandbox ? "Açık — TEST MODU (gerçek ödeme alınmaz)" : "Açık — CANLI ödeme"}</strong>
+              ) : (
+                <strong className="text-ink/60">Kapalı (siparişler WhatsApp ile alınıyor)</strong>
+              )}
+            </p>
+            <p className="mt-2 text-xs text-ink/55">
+              Açmak için Vercel&apos;de PAYMENT_PROVIDER=iyzico, IYZICO_API_KEY, IYZICO_SECRET_KEY ve IYZICO_BASE_URL tanımlanır. Anahtarları buraya veya sohbete yazmayın.
+            </p>
+            <AdminForm action={saveShipping} className="mt-4 space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Input label="Kargo ücreti (TL)" name="fee" defaultValue={centsToInput(shipping.feeCents)} inputMode="decimal" hint={shipping.feeCents === null ? "Boşken kargolu siparişlerde kartla ödeme kapalıdır. Kargo dahilse 0 yazın." : `Şu an: ${formatPrice(shipping.feeCents)}`} />
+                <Input label="Ücretsiz kargo alt sınırı (TL)" name="freeOver" defaultValue={centsToInput(shipping.freeOverCents)} inputMode="decimal" hint="Bu tutar ve üzeri siparişlerde kargo ücretsiz. Boş bırakılabilir." />
+              </div>
+              <SubmitButton>Kaydet</SubmitButton>
+            </AdminForm>
           </Panel>
 
           <Panel title="Yasal metinler ve ödeme logoları" className="mt-6">

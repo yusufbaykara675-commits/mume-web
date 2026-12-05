@@ -125,6 +125,12 @@ export const settingSchemas = {
       })
       .default({}),
   }),
+  shipping: z.object({
+    // Kartla ödemede eklenecek kargo ücreti (kuruş). Boşsa kargolu siparişlerde kartla ödeme kapalıdır.
+    feeCents: z.number().int().nullable().default(null),
+    // Bu tutar ve üzeri sepetlerde kargo ücretsiz (kuruş). Boşsa uygulanmaz.
+    freeOverCents: z.number().int().nullable().default(null),
+  }),
   seo: z.object({
     homeDescription: z
       .string()

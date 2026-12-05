@@ -128,8 +128,11 @@ model Order {
   address            String?
   deliveryMethod     DeliveryMethod @default(KARGO)
   note               String?
-  totalCents         Int            @default(0)
+  totalCents         Int            @default(0) // kargo dahil toplam
+  shippingCents      Int            @default(0)
   hasUnpricedItems   Boolean        @default(false)
+  paymentMethod      String         @default("WHATSAPP") // WHATSAPP | KART
+  paymentToken       String?        @unique // iyzico ödeme formu token'ı
   status             OrderStatus    @default(YENI)
   paymentStatus      PaymentStatus  @default(ODENMEDI)
   paymentProvider    String?

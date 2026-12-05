@@ -17,10 +17,12 @@ export function CheckoutView({
   hasWhatsapp,
   previewMode = false,
   instagramUrl,
+  card,
 }: {
   hasWhatsapp: boolean;
   previewMode?: boolean;
   instagramUrl?: string;
+  card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null };
 }) {
   const cart = useCart();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -39,11 +41,22 @@ export function CheckoutView({
       kvkkConsent: false,
       contractsConsent: false,
       marketingConsent: false,
+      payWith: "WHATSAPP",
       startedAt: Date.now(),
       website: "",
     },
   });
   const delivery = watch("deliveryMethod");
+  const payWith = watch("payWith");
+  const cardOn = Boolean(card?.enabled) && !cart.hasUnpriced;
+  const byCard = cardOn && payWith === "KART";
+  // Ekranda gösterilen kargo; asıl tutar sunucuda yeniden hesaplanır.
+  const shipping =
+    delivery === "ATOLYEDEN_TESLIM"
+      ? 0
+      : card?.freeOverCents != null && cart.subtotalCents >= card.freeOverCents
+        ? 0
+        : (card?.feeCents ?? null);
 
   const onSubmit = async (values: CheckoutInput) => {
     setServerError(null);
@@ -58,6 +71,11 @@ export function CheckoutView({
           if (v?.[0]) setError(k as keyof CheckoutInput, { message: v[0] });
         }
       }
+      return;
+    }
+    if (res.data.paymentUrl || res.data.redirectTo) {
+      cart.clear();
+      window.location.href = res.data.paymentUrl ?? res.data.redirectTo!;
       return;
     }
     setDone(res.data);
@@ -176,7 +194,7 @@ export function CheckoutView({
               <input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="05XX XXX XX XX" className="input" {...register("phone")} aria-invalid={!!errors.phone} />
             </Field>
           </div>
-          <Field label="E-posta (isteğe bağlı)" htmlFor="email" error={errors.email}>
+          <Field label={byCard ? "E-posta *" : "E-posta (isteğe bağlı)"} htmlFor="email" error={errors.email}>
             <input id="email" type="email" autoComplete="email" className="input" {...register("email")} />
           </Field>
 
@@ -215,6 +233,44 @@ export function CheckoutView({
             <textarea id="note" rows={3} className="input" {...register("note")} />
           </Field>
 
+          {card?.enabled ? (
+            <fieldset>
+              <legend className="label">Ödeme şekli *</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  { v: "KART", l: "Kartla öde", d: cardOn ? "iyzico güvenli ödeme sayfası" : "Fiyatsız ürün varken kullanılamaz", off: !cardOn },
+                  { v: "WHATSAPP", l: "WhatsApp ile sipariş", d: "Teyitten sonra ödeme", off: false },
+                ].map((o) => (
+                  <label key={o.v} className={o.off ? "cursor-not-allowed opacity-50" : "cursor-pointer"}>
+                    <input type="radio" value={o.v} disabled={o.off} className="peer sr-only" {...register("payWith")} />
+                    <span className="block rounded-xl border border-beige p-4 transition peer-checked:border-espresso peer-checked:bg-cream peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
+                      <span className="block text-sm font-semibold">{o.l}</span>
+                      <span className="block text-xs text-ink/60">{o.d}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {byCard && (
+                <div className="mt-3 space-y-1 rounded-xl border border-sand p-4 text-sm">
+                  <div className="flex justify-between"><span>Ürünler</span><span>{formatPrice(cart.subtotalCents)}</span></div>
+                  <div className="flex justify-between">
+                    <span>Kargo</span>
+                    <span>{shipping === null ? "Belirlenmedi" : shipping === 0 ? (delivery === "ATOLYEDEN_TESLIM" ? "Yok (atölyeden teslim)" : "Ücretsiz") : formatPrice(shipping)}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-sand pt-1 font-semibold">
+                    <span>Ödenecek tutar</span><span>{shipping === null ? "—" : formatPrice(cart.subtotalCents + shipping)}</span>
+                  </div>
+                  {shipping === null && (
+                    <p className="pt-1 text-xs text-terracotta">Kargolu siparişlerde kartla ödeme henüz açık değil. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz.</p>
+                  )}
+                  {card.sandbox && <p className="pt-1 text-xs font-semibold text-terracotta">TEST MODU: Gerçek ödeme alınmaz, yalnızca iyzico test kartları çalışır.</p>}
+                </div>
+              )}
+            </fieldset>
+          ) : (
+            <input type="hidden" value="WHATSAPP" {...register("payWith")} />
+          )}
+
           <div className="space-y-3 rounded-xl bg-cream/60 p-4">
             <div>
               <label className="flex items-start gap-3 text-sm leading-relaxed text-ink/80">
@@ -239,18 +295,28 @@ export function CheckoutView({
 
           {serverError && <FormAlert tone="error">{serverError}</FormAlert>}
 
-          <button type="submit" disabled={isSubmitting} className="btn-whatsapp w-full text-base">
+          <button
+            type="submit"
+            disabled={isSubmitting || (byCard && shipping === null)}
+            className={`${byCard ? "btn-primary" : "btn-whatsapp"} w-full text-base`}
+          >
             {isSubmitting ? (
               <>
-                <Spinner /> Gönderiliyor…
+                <Spinner /> {byCard ? "Ödeme sayfası açılıyor…" : "Gönderiliyor…"}
               </>
+            ) : byCard ? (
+              "Güvenli Ödemeye Geç (iyzico)"
             ) : hasWhatsapp ? (
               "Siparişi Oluştur ve WhatsApp'a Geç"
             ) : (
               "Sipariş Talebini Gönder"
             )}
           </button>
-          <p className="text-center text-xs text-ink/55">Bu adımda ödeme alınmaz. Sipariş, WhatsApp üzerinden teyit edildikten sonra hazırlanır.</p>
+          <p className="text-center text-xs text-ink/55">
+            {byCard
+              ? "iyzico'nun güvenli ödeme sayfasına yönlendirileceksiniz. Kart bilgileriniz sitemizde görülmez ve saklanmaz."
+              : "Bu adımda ödeme alınmaz. Sipariş, WhatsApp üzerinden teyit edildikten sonra hazırlanır."}
+          </p>
         </form>
         )}
       </section>
