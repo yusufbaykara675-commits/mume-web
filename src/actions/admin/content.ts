@@ -7,6 +7,9 @@ import { getSetting, saveSetting } from "@/lib/settings";
 import { deleteImage, saveImage } from "@/lib/storage";
 import { normalizeWhatsapp } from "@/lib/whatsapp";
 import { parsePriceToCents } from "@/lib/format";
+import { paymentsEnabled, paymentsSandbox } from "@/lib/payments";
+import { initializeCheckoutForm } from "@/lib/payments/iyzico";
+import { SITE_URL } from "@/lib/site";
 import { DEFAULT_LEGAL_TEXTS, type LegalTextKey } from "@/lib/legal";
 import { bool, files, FormError, int, str, toErrorState, type ActionState } from "@/lib/form-data";
 
@@ -231,5 +234,33 @@ export async function saveShipping(_prev: ActionState, fd: FormData): Promise<Ac
     return done("Kargo ücreti kaydedildi.");
   } catch (err) {
     return toErrorState(err);
+  }
+}
+
+/** iyzico anahtarlarını dener: 1 TL'lik bir ödeme formu başlatır (para çekilmez, form kullanılmaz). */
+export async function testIyzico(_prev: ActionState, _fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!paymentsEnabled()) return { error: "Kartla ödeme kapalı: Vercel'de PAYMENT_PROVIDER, IYZICO_API_KEY ve IYZICO_SECRET_KEY tanımlı değil." };
+  try {
+    const business = await getSetting("business");
+    await initializeCheckoutForm({
+      orderCode: `TEST-${Date.now()}`,
+      totalCents: 100,
+      callbackUrl: `${SITE_URL}/api/odeme/iyzico/callback`,
+      buyer: {
+        id: "baglanti-testi",
+        name: "Bağlantı",
+        surname: "Testi",
+        email: business.email || "test@mumeatolye.com",
+        gsmNumber: "+905000000000",
+        ip: "127.0.0.1",
+        city: business.city || "Van",
+        address: [business.addressLine, business.city].filter(Boolean).join(", ") || "Van",
+      },
+      items: [{ id: "TEST", name: "Bağlantı testi", category: "Test", totalCents: 100 }],
+    });
+    return done(`iyzico bağlantısı başarılı (${paymentsSandbox() ? "TEST" : "CANLI"} mod). Anahtarlar doğru.`);
+  } catch (err) {
+    return { error: `iyzico bağlantısı başarısız: ${err instanceof Error ? err.message : "bilinmeyen hata"}` };
   }
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
-import { addInstagramPost, removeInstagramPost, saveAbout, saveBusiness, saveHome, saveHours, saveLegal, saveShipping } from "@/actions/admin/content";
+import { addInstagramPost, removeInstagramPost, saveAbout, saveBusiness, saveHome, saveHours, saveLegal, saveShipping, testIyzico } from "@/actions/admin/content";
 import { paymentsEnabled, paymentsSandbox } from "@/lib/payments";
 import { formatPrice } from "@/lib/format";
 import { AdminForm, ConfirmSubmit, SubmitButton } from "@/components/admin/AdminForm";
@@ -232,6 +232,11 @@ export default async function ContentPage() {
             <p className="mt-2 text-xs text-ink/55">
               Açmak için Vercel&apos;de PAYMENT_PROVIDER=iyzico, IYZICO_API_KEY, IYZICO_SECRET_KEY ve IYZICO_BASE_URL tanımlanır. Anahtarları buraya veya sohbete yazmayın.
             </p>
+            {cardOn && (
+              <AdminForm action={testIyzico} className="mt-3 space-y-3">
+                <SubmitButton>iyzico bağlantısını test et</SubmitButton>
+              </AdminForm>
+            )}
             <AdminForm action={saveShipping} className="mt-4 space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <Input label="Kargo ücreti (TL)" name="fee" defaultValue={centsToInput(shipping.feeCents)} inputMode="decimal" hint={shipping.feeCents === null ? "Boşken kargolu siparişlerde kartla ödeme kapalıdır. Kargo dahilse 0 yazın." : `Şu an: ${formatPrice(shipping.feeCents)}`} />
