@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { getSetting } from "@/lib/settings";
 import { SITE_URL } from "@/lib/site";
 import { initializeCheckoutForm, retrieveCheckoutForm } from "./iyzico";
+import { notifyOwner } from "@/lib/notify";
+import { formatPrice } from "@/lib/format";
 
 type OrderForPayment = {
   id: string;
@@ -101,18 +103,54 @@ export async function finalizeIyzicoToken(token: string, { markFailure = true } 
 
   const fraud = r.fraudStatus;
   const status = fraud === -1 ? "BASARISIZ" : fraud === 0 ? "BEKLIYOR" : "ODENDI";
-  await prisma.order.updateMany({
-    where: { id: order.id, paymentStatus: { not: "ODENDI" } },
-    data: {
-      paymentStatus: status,
-      paymentReference: r.paymentId,
-      adminNote:
-        fraud === 0
-          ? note("iyzico: ödeme alındı, dolandırıcılık incelemesinde. Onaylanmadan kargolamayın.")
-          : fraud === -1
-            ? note("iyzico: ödeme dolandırıcılık kontrolünde reddedildi.")
-            : note(`iyzico: ödeme alındı (paymentId ${r.paymentId}).`),
-    },
+  let stockNote = "";
+  const changed = await prisma.$transaction(async (tx) => {
+    const res = await tx.order.updateMany({
+      where: { id: order.id, paymentStatus: { not: "ODENDI" } },
+      data: { paymentStatus: status, paymentReference: r.paymentId },
+    });
+    if (res.count === 0) return false; // aynı anda başka bir istek işledi
+    let stockDeducted = order.stockDeducted;
+    let orderStatus = order.status;
+    // Ödemesi kesinleşen sipariş onaylanır ve stoğu düşülür (stok takibi olan ürünlerde).
+    if (status === "ODENDI" && !order.stockDeducted) {
+      const items = await tx.orderItem.findMany({ where: { orderId: order.id } });
+      for (const item of items) {
+        if (!item.productId) continue;
+        const p = await tx.product.findUnique({ where: { id: item.productId } });
+        if (!p || p.stock === null) continue;
+        if (p.stock < item.quantity) stockNote += ` "${p.name}" stoğu yetersizdi (${p.stock}).`;
+        await tx.product.update({ where: { id: p.id }, data: { stock: Math.max(0, p.stock - item.quantity) } });
+      }
+      stockDeducted = true;
+      if (orderStatus === "YENI") orderStatus = "ONAYLANDI";
+    }
+    await tx.order.update({
+      where: { id: order.id },
+      data: {
+        status: orderStatus,
+        stockDeducted,
+        adminNote:
+          fraud === 0
+            ? note("iyzico: ödeme alındı, dolandırıcılık incelemesinde. Onaylanmadan kargolamayın.")
+            : fraud === -1
+              ? note("iyzico: ödeme dolandırıcılık kontrolünde reddedildi.")
+              : note(`iyzico: ödeme alındı (paymentId ${r.paymentId}).${stockNote}`),
+      },
+    });
+    return true;
   });
+  if (changed && status !== "BASARISIZ") {
+    await notifyOwner(`Yeni kartlı sipariş ${order.code} — ${formatPrice(order.totalCents)}`, [
+      `Sipariş: ${order.code}`,
+      `Durum: ${status === "ODENDI" ? "Ödendi (iyzico onaylı)" : "Ödeme incelemede — kargolamadan önce iyzico panelini kontrol edin"}`,
+      `Müşteri: ${order.customerName} · ${order.phone}`,
+      `Tutar: ${formatPrice(order.totalCents)}`,
+      `Teslimat: ${order.deliveryMethod === "KARGO" ? `Kargo — ${order.city ?? ""} ${order.address ?? ""}` : "Atölyeden teslim"}`,
+      ...(stockNote ? [`Stok uyarısı:${stockNote}`] : []),
+      "",
+      `Yönetim paneli: ${SITE_URL}/yonetim/siparisler`,
+    ]);
+  }
   return { code: order.code };
 }

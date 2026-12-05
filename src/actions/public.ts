@@ -20,6 +20,8 @@ import { hasDatabase, PREVIEW_ORDER_MESSAGE } from "@/lib/demo";
 import { paymentsEnabled } from "@/lib/payments";
 import { finalizeIyzicoToken, startIyzicoPayment } from "@/lib/payments/checkout";
 import { shippingCentsFor } from "@/lib/shipping";
+import { notifyOwner } from "@/lib/notify";
+import { formatPrice } from "@/lib/format";
 
 function fieldErrors(err: z.ZodError) {
   return err.flatten().fieldErrors as Record<string, string[] | undefined>;
@@ -139,6 +141,12 @@ export async function createOrder(
 
   const business = await getSetting("business");
   const whatsappUrl = whatsappLink(business.whatsapp, buildOrderMessage(order));
+  await notifyOwner(`Yeni WhatsApp siparişi ${order.code}`, [
+    `Sipariş: ${order.code}`,
+    `Müşteri: ${order.customerName} · ${order.phone}`,
+    `Tutar: ${formatPrice(order.totalCents)}${order.hasUnpricedItems ? " + fiyatsız ürünler" : ""}`,
+    ...order.items.map((i) => `- ${i.quantity} × ${i.productName}`),
+  ]);
   return { ok: true, data: { code: order.code, whatsappUrl } };
 }
 

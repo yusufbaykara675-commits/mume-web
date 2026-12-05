@@ -39,10 +39,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ))}
             </ul>
             <div className="mt-3 flex justify-between border-t border-sand pt-3 font-semibold">
-              <span>Ara toplam</span>
+              <span>{order.paymentMethod === "KART" ? "Toplam (kargo dahil)" : "Ara toplam"}</span>
               <span>{formatPrice(order.totalCents)}{order.hasUnpricedItems ? " + fiyatsız ürünler" : ""}</span>
             </div>
-            <p className="mt-1 text-xs text-ink/55">Kargo ücreti dahil değildir. Stok, sipariş ilk kez onaylandığında düşülür{order.stockDeducted ? " (bu siparişte düşüldü)" : ""}.</p>
+            <p className="mt-1 text-xs text-ink/55">{order.paymentMethod === "KART" ? `Kargo: ${formatPrice(order.shippingCents)}.` : "Kargo ücreti dahil değildir."} Stok, sipariş ilk kez onaylandığında düşülür{order.stockDeducted ? " (bu siparişte düşüldü)" : ""}.</p>
           </Panel>
 
           <Panel title="Müşteri">
