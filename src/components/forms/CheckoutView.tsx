@@ -22,7 +22,7 @@ export function CheckoutView({
   hasWhatsapp: boolean;
   previewMode?: boolean;
   instagramUrl?: string;
-  card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null };
+  card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null; percent: number | null };
 }) {
   const cart = useCart();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export function CheckoutView({
       kvkkConsent: false,
       contractsConsent: false,
       marketingConsent: false,
-      payWith: "WHATSAPP",
+      payWith: card?.enabled ? "KART" : "WHATSAPP",
       startedAt: Date.now(),
       website: "",
     },
@@ -56,10 +56,13 @@ export function CheckoutView({
       ? 0
       : card?.freeOverCents != null && cart.subtotalCents >= card.freeOverCents
         ? 0
-        : (card?.feeCents ?? null);
+        : card?.percent != null
+          ? Math.round((cart.subtotalCents * card.percent) / 100)
+          : (card?.feeCents ?? null);
 
-  const onSubmit = async (values: CheckoutInput) => {
+  const onSubmit = async (input: CheckoutInput) => {
     setServerError(null);
+    const values: CheckoutInput = { ...input, payWith: cardOn ? input.payWith : "WHATSAPP" };
     const res = await createOrder(
       cart.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, color: l.color, fragrance: l.fragrance })),
       values,
@@ -162,7 +165,11 @@ export function CheckoutView({
             <span className="font-semibold">{formatPrice(cart.subtotalCents)}</span>
           </div>
           {cart.hasUnpriced && <p className="text-xs text-ink/60">{t.cart.unpriced}</p>}
-          <p className="text-xs text-ink/60">{t.cart.shippingNote} Son tutar sipariş teyidinde netleşir.</p>
+          {byCard ? (
+            <p className="text-xs text-ink/60">Kartla ödemede ürünler ve kargo dahil tutarın tamamı tek seferde ödenir.</p>
+          ) : (
+            <p className="text-xs text-ink/60">{t.cart.shippingNote} Son tutar sipariş teyidinde netleşir.</p>
+          )}
         </div>
       </section>
 
@@ -238,7 +245,7 @@ export function CheckoutView({
               <legend className="label">Ödeme şekli *</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  { v: "KART", l: "Kartla öde", d: cardOn ? "iyzico güvenli ödeme sayfası" : "Fiyatsız ürün varken kullanılamaz", off: !cardOn },
+                  { v: "KART", l: "Kartla öde (tamamı)", d: cardOn ? "Kargo dahil tüm tutar · iyzico güvenli ödeme" : "Fiyatsız ürün varken kullanılamaz", off: !cardOn },
                   { v: "WHATSAPP", l: "WhatsApp ile sipariş", d: "Teyitten sonra ödeme", off: false },
                 ].map((o) => (
                   <label key={o.v} className={o.off ? "cursor-not-allowed opacity-50" : "cursor-pointer"}>
@@ -254,7 +261,7 @@ export function CheckoutView({
                 <div className="mt-3 space-y-1 rounded-xl border border-sand p-4 text-sm">
                   <div className="flex justify-between"><span>Ürünler</span><span>{formatPrice(cart.subtotalCents)}</span></div>
                   <div className="flex justify-between">
-                    <span>Kargo</span>
+                    <span>Kargo{card.percent != null && delivery === "KARGO" && shipping ? ` (%${card.percent})` : ""}</span>
                     <span>{shipping === null ? "Belirlenmedi" : shipping === 0 ? (delivery === "ATOLYEDEN_TESLIM" ? "Yok (atölyeden teslim)" : "Ücretsiz") : formatPrice(shipping)}</span>
                   </div>
                   <div className="flex justify-between border-t border-sand pt-1 font-semibold">

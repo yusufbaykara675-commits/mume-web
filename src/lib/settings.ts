@@ -130,6 +130,8 @@ export const settingSchemas = {
     feeCents: z.number().int().nullable().default(null),
     // Bu tutar ve üzeri sepetlerde kargo ücretsiz (kuruş). Boşsa uygulanmaz.
     freeOverCents: z.number().int().nullable().default(null),
+    // Ürün tutarının yüzdesi olarak kargo (ör. 10). Doluysa sabit ücretin yerine kullanılır.
+    percent: z.number().min(0).max(100).nullable().default(null),
   }),
   seo: z.object({
     homeDescription: z

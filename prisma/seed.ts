@@ -356,6 +356,16 @@ async function main() {
     await prisma.siteSetting.create({ data: { key: "migration_merge_v1", value: { at: new Date().toISOString(), merged } } });
     console.log(`✔ ${merged} tekrar eden ürün birleştirildi`);
   }
+
+  // 8) Kargo: işletme sahibinin kararıyla ürün tutarının %10'u (panelden değiştirilebilir).
+  const shipFlag = await prisma.siteSetting.findUnique({ where: { key: "migration_shipping_v1" } });
+  if (!shipFlag) {
+    const cur = await prisma.siteSetting.findUnique({ where: { key: "shipping" } });
+    const value = { ...((cur?.value as Record<string, unknown> | null) ?? {}), percent: 10 };
+    await prisma.siteSetting.upsert({ where: { key: "shipping" }, update: { value }, create: { key: "shipping", value } });
+    await prisma.siteSetting.create({ data: { key: "migration_shipping_v1", value: { at: new Date().toISOString() } } });
+    console.log("✔ Kargo ücreti ürün tutarının %10'u olarak ayarlandı");
+  }
 }
 
 main()

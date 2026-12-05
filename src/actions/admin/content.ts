@@ -228,9 +228,12 @@ export async function saveShipping(_prev: ActionState, fd: FormData): Promise<Ac
   await requireAdmin();
   try {
     const feeCents = parsePriceToCents(str(fd, "fee", 20));
+    const pctRaw = str(fd, "percent", 10).replace(",", ".");
+    const percent = pctRaw ? Number(pctRaw) : null;
+    if (percent !== null && (!Number.isFinite(percent) || percent < 0 || percent > 100)) throw new FormError("Kargo yüzdesi 0 ile 100 arasında olmalı.");
     const freeOverCents = parsePriceToCents(str(fd, "freeOver", 20));
     if ((feeCents !== null && feeCents < 0) || (freeOverCents !== null && freeOverCents < 0)) throw new FormError("Tutarlar negatif olamaz.");
-    await saveSetting("shipping", { feeCents, freeOverCents });
+    await saveSetting("shipping", { feeCents, freeOverCents, percent });
     return done("Kargo ücreti kaydedildi.");
   } catch (err) {
     return toErrorState(err);
@@ -261,6 +264,7 @@ export async function testIyzico(_prev: ActionState, _fd: FormData): Promise<Act
     });
     return done(`iyzico bağlantısı başarılı (${paymentsSandbox() ? "TEST" : "CANLI"} mod). Anahtarlar doğru.`);
   } catch (err) {
-    return { error: `iyzico bağlantısı başarısız: ${err instanceof Error ? err.message : "bilinmeyen hata"}` };
+    const { recordPaymentError } = await import("@/lib/payments/errors");
+    return { error: `iyzico bağlantısı başarısız: ${await recordPaymentError(err)}` };
   }
 }

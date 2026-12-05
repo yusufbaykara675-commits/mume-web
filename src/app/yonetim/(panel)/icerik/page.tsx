@@ -239,7 +239,8 @@ export default async function ContentPage() {
             )}
             <AdminForm action={saveShipping} className="mt-4 space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <Input label="Kargo ücreti (TL)" name="fee" defaultValue={centsToInput(shipping.feeCents)} inputMode="decimal" hint={shipping.feeCents === null ? "Boşken kargolu siparişlerde kartla ödeme kapalıdır. Kargo dahilse 0 yazın." : `Şu an: ${formatPrice(shipping.feeCents)}`} />
+                <Input label="Kargo ücreti (% ürün tutarı)" name="percent" defaultValue={shipping.percent === null ? "" : String(shipping.percent)} inputMode="decimal" hint="Doluysa sabit ücret yerine bu kullanılır (ör. 10 → ürün tutarının %10'u)." />
+                <Input label="Sabit kargo ücreti (TL)" name="fee" defaultValue={centsToInput(shipping.feeCents)} inputMode="decimal" hint={shipping.feeCents === null ? "Boşken kargolu siparişlerde kartla ödeme kapalıdır. Kargo dahilse 0 yazın." : `Şu an: ${formatPrice(shipping.feeCents)}`} />
                 <Input label="Ücretsiz kargo alt sınırı (TL)" name="freeOver" defaultValue={centsToInput(shipping.freeOverCents)} inputMode="decimal" hint="Bu tutar ve üzeri siparişlerde kargo ücretsiz. Boş bırakılabilir." />
               </div>
               <SubmitButton>Kaydet</SubmitButton>

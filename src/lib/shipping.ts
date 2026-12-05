@@ -11,5 +11,6 @@ export function shippingCentsFor(
 ): number | null {
   if (delivery === "ATOLYEDEN_TESLIM") return 0;
   if (shipping.freeOverCents !== null && subtotalCents >= shipping.freeOverCents) return 0;
+  if (shipping.percent !== null) return Math.round((subtotalCents * shipping.percent) / 100);
   return shipping.feeCents;
 }

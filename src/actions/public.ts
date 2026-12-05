@@ -21,6 +21,7 @@ import { paymentsEnabled } from "@/lib/payments";
 import { finalizeIyzicoToken, startIyzicoPayment } from "@/lib/payments/checkout";
 import { shippingCentsFor } from "@/lib/shipping";
 import { notifyOwner } from "@/lib/notify";
+import { recordPaymentError } from "@/lib/payments/errors";
 import { formatPrice } from "@/lib/format";
 
 function fieldErrors(err: z.ZodError) {
@@ -134,7 +135,8 @@ export async function createOrder(
       return { ok: true, data: { code: order.code, whatsappUrl: null, paymentUrl } };
     } catch (err) {
       console.error("iyzico ödeme başlatılamadı", order.code, err);
-      await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "BASARISIZ" } });
+      const msg = await recordPaymentError(err);
+      await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "BASARISIZ", adminNote: `iyzico ödeme sayfası açılamadı: ${msg}` } });
       return { ok: true, data: { code: order.code, whatsappUrl: null, redirectTo: `/siparis/${order.code}` } };
     }
   }
@@ -172,6 +174,7 @@ export async function retryCardPayment(code: string): Promise<FormResult<{ payme
     return { ok: true, data: { paymentUrl: await startIyzicoPayment(order, ip) } };
   } catch (err) {
     console.error("iyzico ödeme yeniden başlatılamadı", order.code, err);
+    await recordPaymentError(err);
     return { ok: false, error: "Ödeme sayfası şu an açılamadı. Lütfen biraz sonra tekrar deneyin veya WhatsApp ile bize yazın." };
   }
 }
