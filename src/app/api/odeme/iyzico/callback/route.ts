@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.redirect(new URL(res ? `/siparis/${res.code}` : "/", req.url), 303);
   } catch (err) {
     console.error("iyzico dönüşü işlenemedi", err);
-    const order = await prisma.order.findUnique({ where: { paymentToken: token }, select: { code: true } });
+    const order = await prisma.order.findFirst({ where: { paymentToken: token }, select: { code: true } });
     return NextResponse.redirect(new URL(order ? `/siparis/${order.code}` : "/", req.url), 303);
   }
 }

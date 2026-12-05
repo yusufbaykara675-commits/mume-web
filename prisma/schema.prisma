@@ -132,7 +132,7 @@ model Order {
   shippingCents      Int            @default(0)
   hasUnpricedItems   Boolean        @default(false)
   paymentMethod      String         @default("WHATSAPP") // WHATSAPP | KART
-  paymentToken       String?        @unique // iyzico ödeme formu token'ı
+  paymentToken       String? // iyzico ödeme formu token'ı
   status             OrderStatus    @default(YENI)
   paymentStatus      PaymentStatus  @default(ODENMEDI)
   paymentProvider    String?
@@ -151,6 +151,7 @@ model Order {
   updatedAt          DateTime       @updatedAt
 
   @@index([status, createdAt])
+  @@index([paymentToken])
 }
 
 model OrderItem {

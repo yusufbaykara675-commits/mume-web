@@ -67,7 +67,7 @@ export async function startIyzicoPayment(order: OrderForPayment, ip: string): Pr
  * markFailure=false iken başarısız/eksik sonuç siparişe yazılmaz (ör. müşteri hâlâ ödeme sayfasındayken).
  */
 export async function finalizeIyzicoToken(token: string, { markFailure = true } = {}): Promise<{ code: string } | null> {
-  const order = await prisma.order.findUnique({ where: { paymentToken: token } });
+  const order = await prisma.order.findFirst({ where: { paymentToken: token } });
   if (!order) return null;
   if (order.paymentStatus === "ODENDI") return { code: order.code };
 
