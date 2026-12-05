@@ -148,7 +148,16 @@ export async function initializeCheckoutForm(input: CheckoutInitInput): Promise<
     const expected = hmacHex(secretKey, [res.conversationId, res.token].join(":"));
     if (!safeEqualHex(expected, res.signature)) console.warn("iyzico başlatma yanıtı imzası eşleşmedi (para hareketi yok, devam ediliyor)");
   }
-  if (!/^https:\/\/[a-z0-9.-]+\.iyzipay\.com\//.test(res.paymentPageUrl)) throw new Error("Beklenmeyen ödeme sayfası adresi.");
+  // Ör. https://cpp.iyzipay.com?token=...&lang=tr — yalnızca iyzico alan adlarına yönlendir.
+  let host = "";
+  try {
+    const u = new URL(res.paymentPageUrl);
+    host = u.protocol === "https:" ? u.hostname : "";
+  } catch {
+    /* geçersiz adres */
+  }
+  if (!(host === "iyzipay.com" || host.endsWith(".iyzipay.com") || host === "iyzico.com" || host.endsWith(".iyzico.com")))
+    throw new Error(`Beklenmeyen ödeme sayfası adresi (${host || "geçersiz"}).`);
   return { token: res.token, paymentPageUrl: res.paymentPageUrl };
 }
 
