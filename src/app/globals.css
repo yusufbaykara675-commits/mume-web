@@ -202,3 +202,59 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
   html.js [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
   .ember { display: none; }
 }
+
+/* ------------------------------------------------------------------
+   "Mum ışığı" tasarımı — tam ekran hero, şeffaf menü, görsel kategori kartları
+------------------------------------------------------------------ */
+
+/* Menü hero fotoğrafının üzerindeyken açık renkli yazı */
+.header-over-hero .hdr-bar :is(a, button):not(.btn-accent) { color: var(--color-ivory); }
+.header-over-hero .hdr-bar :is(a, button):not(.btn-accent):hover { color: var(--color-flame); background: transparent; }
+.header-over-hero .hdr-logo { color: var(--color-ivory); }
+.header-over-hero .hdr-sub { color: var(--color-flame); }
+.header-over-hero .hdr-bar { text-shadow: 0 1px 12px rgb(0 0 0 / 0.25); }
+
+.btn-light {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition duration-200 bg-ivory text-espresso hover:bg-flame shadow-[0_12px_30px_-10px_rgb(0_0_0/0.45)];
+}
+.btn-ghost-light {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition duration-200 border border-ivory/45 text-ivory backdrop-blur-sm hover:bg-ivory/10 hover:border-ivory;
+}
+
+/* Hero: sinematik karartma ve mum ışığı halesi */
+.hero-shade {
+  background:
+    radial-gradient(60% 55% at 72% 62%, rgb(255 190 100 / 0.18), transparent 70%),
+    linear-gradient(90deg, rgb(28 18 9 / 0.88) 0%, rgb(28 18 9 / 0.6) 38%, rgb(28 18 9 / 0.15) 70%, rgb(28 18 9 / 0.05) 100%),
+    linear-gradient(0deg, rgb(28 18 9 / 0.75) 0%, transparent 35%),
+    linear-gradient(180deg, rgb(28 18 9 / 0.55) 0%, transparent 22%);
+}
+@media (max-width: 767px) {
+  .hero-shade {
+    background:
+      linear-gradient(0deg, rgb(28 18 9 / 0.92) 0%, rgb(28 18 9 / 0.55) 55%, rgb(28 18 9 / 0.35) 100%),
+      linear-gradient(180deg, rgb(28 18 9 / 0.55) 0%, transparent 25%);
+  }
+}
+
+.scroll-cue { position: relative; width: 1px; height: 56px; background: rgb(251 247 239 / 0.25); overflow: hidden; }
+.scroll-cue::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--color-flame); }
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue::after { animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+}
+@keyframes scroll-cue { to { top: 100%; } }
+
+/* Görsel kategori kartları */
+.cat-tile { position: relative; display: block; overflow: hidden; border-radius: 1.5rem; isolation: isolate; background: var(--color-sand); }
+.cat-tile img { transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.cat-tile:hover img { transform: scale(1.07); }
+.cat-tile::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(0deg, rgb(28 18 9 / 0.78) 0%, rgb(28 18 9 / 0.15) 50%, transparent 75%);
+  transition: opacity 0.5s ease;
+}
+.cat-tile .cat-arrow { transition: transform 0.4s ease, background 0.4s ease; }
+.cat-tile:hover .cat-arrow { transform: translateX(4px) rotate(-45deg); background: var(--color-flame); color: var(--color-espresso); }
+
+/* Büyük, ince çizgili dekoratif başlık */
+.outline-text { -webkit-text-stroke: 1px rgb(61 42 23 / 0.22); color: transparent; }

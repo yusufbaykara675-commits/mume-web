@@ -11,7 +11,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { WorkshopCard } from "@/components/site/WorkshopCard";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { t } from "@/i18n";
-import { FaqSection, HowToOrder, TrustBar } from "@/components/site/InfoSections";
+import { FaqSection, HowToOrder } from "@/components/site/InfoSections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSettings(["seo"]);
@@ -29,6 +29,20 @@ const EMBERS = [
   { left: "78%", t: "8.5s", delay: "1.1s", dx: "14px", size: 5 },
   { left: "86%", t: "9.5s", delay: "3.6s", dx: "-24px", size: 4 },
 ];
+
+const MARQUEE = ["Elde dökülür", "Van'da üretilir", "Kişiye özel tasarım", "Hediyeye hazır paket", "Mum yapım workshopları", "WhatsApp ile kolay sipariş"];
+
+// Panelde kategori görseli yüklenmemişse kullanılacak atölye fotoğrafları
+const CATEGORY_PHOTOS: Record<string, string> = {
+  "cicek-tasarimli-mumlar": "/photos/cicek-bahcesi-kase.webp",
+  "dekoratif-mumlar": "/photos/heykel-mumlar.webp",
+  "kisiye-ozel-mumlar": "/photos/kalp-mum-seti.webp",
+  "hediyelik-mumlar": "/photos/papatya-kase.webp",
+  "ozel-gun-ve-organizasyon-mumlari": "/photos/acmis-gul-mum.webp",
+  tutsulukler: "/photos/lotus-selale-geri-akis-tutsuluk.webp",
+  "tasarim-mumlarimiz": "/photos/gozu-bagli-kadin-mum-uclusu.webp",
+};
+const FALLBACK_PHOTOS = ["/photos/tarot-gunes.webp", "/photos/deniz-jel-mumlar.webp", "/photos/kaktus-mum.webp", "/photos/kar-tanesi-kase.webp"];
 
 const OCCASIONS = ["Doğum günü", "Öğretmenler Günü", "Söz & nişan", "Yeni ev", "Anneler Günü", "Sevgililer Günü", "Kurumsal hediye", "Baby shower"];
 
@@ -48,110 +62,150 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgb(238_208_148/0.55),transparent_65%)]" />
-        <div className="container-page relative grid items-center gap-10 pb-16 pt-8 md:grid-cols-12 md:pb-24 md:pt-14">
-          <div className="md:col-span-6 lg:col-span-5">
-            <p className="eyebrow hero-fade mb-5" style={{ ["--d" as string]: "0.05s" }}>
+      {/* HERO — tam ekran, mum ışığında sinematik açılış */}
+      <section className="relative -mt-[72px] flex min-h-[100svh] items-end overflow-hidden bg-espresso text-ivory">
+        <div className="kenburns absolute inset-0">
+          <Image src={home.heroImage} alt={home.heroImageAlt} fill priority sizes="100vw" className="object-cover" />
+        </div>
+        <div aria-hidden className="hero-shade absolute inset-0" />
+        {EMBERS.map((e, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className="ember"
+            style={{
+              left: e.left,
+              width: e.size,
+              height: e.size,
+              ["--t" as string]: e.t,
+              ["--delay" as string]: e.delay,
+              ["--dx" as string]: e.dx,
+            }}
+          />
+        ))}
+
+        <div className="container-page relative grid w-full gap-10 pb-14 pt-36 md:pb-20 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <p className="hero-fade mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-flame" style={{ ["--d" as string]: "0.05s" }}>
+              <span className="flicker inline-block h-2 w-2 rounded-full bg-flame shadow-[0_0_14px_5px_rgb(238_208_148/0.7)]" />
               {home.heroEyebrow}
             </p>
-            <h1 className="text-[2.9rem] font-medium leading-[0.98] sm:text-6xl lg:text-7xl">
+            <h1 className="text-[3.1rem] font-medium leading-[0.95] text-ivory sm:text-7xl lg:text-[6.5rem]">
               {titleParts.map((part, i) => (
                 <span key={i} className="hero-line" style={{ ["--i" as string]: i }}>
-                  <span className={i === titleParts.length - 1 && titleParts.length > 1 ? "italic text-terracotta" : ""}>
+                  <span className={i === titleParts.length - 1 && titleParts.length > 1 ? "italic text-flame" : ""}>
                     {part}
                     {i < titleParts.length - 1 ? "," : ""}
                   </span>
                 </span>
               ))}
             </h1>
-            <p className="hero-fade mt-6 max-w-md text-base leading-relaxed text-ink/80 md:text-lg" style={{ ["--d" as string]: "0.45s" }}>
+            <p className="hero-fade mt-7 max-w-xl text-base leading-relaxed text-ivory/80 md:text-lg" style={{ ["--d" as string]: "0.45s" }}>
               {home.heroText}
             </p>
-            <div className="hero-fade mt-9 flex flex-col gap-3 sm:flex-row" style={{ ["--d" as string]: "0.65s" }}>
-              <Link href="/urunler" className="btn-primary">
-                {t.cta.explore}
+            <div className="hero-fade mt-10 flex flex-col gap-3 sm:flex-row" style={{ ["--d" as string]: "0.65s" }}>
+              <Link href="/urunler" className="btn-light">
+                {t.cta.explore} <span aria-hidden>→</span>
               </Link>
-              <Link href="/workshoplar" className="btn-outline">
+              <Link href="/workshoplar" className="btn-ghost-light">
                 {t.cta.joinWorkshop}
               </Link>
             </div>
           </div>
-          <div className="relative md:col-span-6 lg:col-span-7">
-            <div className="hero-fade relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)] md:aspect-[5/6] lg:aspect-[3/2]" style={{ ["--d" as string]: "0.2s" }}>
-              <div className="kenburns absolute inset-0">
-                <Image src={home.heroImage} alt={home.heroImageAlt} fill priority sizes="(max-width: 768px) 100vw, 60vw" className="object-cover" />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-espresso/30 via-transparent to-transparent" />
-              {EMBERS.map((e, i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="ember"
-                  style={{
-                    left: e.left,
-                    width: e.size,
-                    height: e.size,
-                    ["--t" as string]: e.t,
-                    ["--delay" as string]: e.delay,
-                    ["--dx" as string]: e.dx,
-                  }}
-                />
-              ))}
-            </div>
+
+          <div className="hero-fade hidden lg:col-span-4 lg:flex lg:flex-col lg:items-end lg:gap-8" style={{ ["--d" as string]: "0.9s" }}>
             <Link
               href="/urunler?kategori=cicek-tasarimli-mumlar"
-              className="hero-fade absolute -right-3 top-8 hidden w-40 rounded-2xl bg-ivory/95 p-2 shadow-[var(--shadow-lift)] backdrop-blur transition hover:-translate-y-1 lg:block xl:-right-8"
-              style={{ ["--d" as string]: "0.9s" }}
+              className="group flex w-72 items-center gap-4 rounded-2xl border border-ivory/15 bg-ivory/10 p-3 backdrop-blur-md transition hover:-translate-y-1 hover:bg-ivory/15"
             >
-              <span className="relative block aspect-square overflow-hidden rounded-xl">
-                <Image src="/photos/cicek-bahcesi-kase.webp" alt="" fill sizes="160px" className="object-cover" />
+              <span className="relative block h-20 w-20 flex-none overflow-hidden rounded-xl">
+                <Image src="/photos/cicek-bahcesi-kase.webp" alt="" fill sizes="80px" className="object-cover transition duration-700 group-hover:scale-110" />
               </span>
-              <span className="block px-1 pb-1 pt-2 text-xs font-semibold text-espresso">Çiçekli kase mumlar →</span>
+              <span>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.25em] text-flame">Öne çıkan</span>
+                <span className="mt-1 block font-serif text-xl leading-tight text-ivory">Çiçekli kase mumlar</span>
+                <span className="mt-1 block text-xs text-ivory/70 transition group-hover:text-flame">Koleksiyonu gör →</span>
+              </span>
             </Link>
-            <div className="float-slow absolute -bottom-6 left-4 hidden rounded-2xl bg-ivory/95 px-5 py-4 shadow-[var(--shadow-soft)] backdrop-blur sm:block md:-left-8">
-              <p className="flex items-center gap-2 text-sm font-semibold text-espresso">
-                <span className="flicker inline-block h-2.5 w-2.5 rounded-full bg-flame shadow-[0_0_12px_4px_rgb(238_208_148/0.8)]" />
-                Elde dökülür, özenle paketlenir
-              </p>
-              <p className="mt-1 text-xs text-ink/60">
-                {business.city} · {business.instagramHandle}
-              </p>
+            <div className="flex items-center gap-4 text-xs uppercase tracking-[0.25em] text-ivory/60">
+              <span>Kaydır</span>
+              <span className="scroll-cue" aria-hidden />
             </div>
           </div>
         </div>
       </section>
 
-      <TrustBar />
+      {/* KAYAN ŞERİT */}
+      <div className="marquee bg-terracotta py-4 text-ivory" aria-hidden>
+        <div className="marquee-track">
+          {[...MARQUEE, ...MARQUEE].map((m, i) => (
+            <span key={i} className="flex items-center gap-12 whitespace-nowrap text-sm font-semibold uppercase tracking-[0.28em]">
+              {m}
+              <svg width="14" height="18" viewBox="0 0 14 18" className="text-flame" fill="currentColor"><path d="M7 0c2 4 6 6.5 6 11a6 6 0 01-12 0C1 6.5 5 4 7 0z" /></svg>
+            </span>
+          ))}
+        </div>
+      </div>
 
-      {/* KATEGORİLER */}
+      {/* KATEGORİLER — fotoğraflı kartlar */}
       {categories.length > 0 && (
-        <section aria-labelledby="kategoriler" className="border-y border-sand bg-cream/60 py-6">
-          <h2 id="kategoriler" className="sr-only">
-            Kategoriler
-          </h2>
-          <div className="container-page">
-            <ul data-stagger="70" data-stagger-type="fade" className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
-              {categories.map((c) => (
-                <li key={c.id} className="flex-none">
-                  <Link
-                    href={`/urunler?kategori=${c.slug}`}
-                    className="block rounded-full border border-beige bg-ivory px-5 py-2.5 text-sm font-medium text-espresso transition hover:-translate-y-0.5 hover:border-terracotta hover:text-terracotta hover:shadow-[var(--shadow-soft)]"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <section aria-labelledby="kategoriler" className="container-page pt-20 md:pt-28">
+          <div data-reveal="up" className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="eyebrow mb-3">Koleksiyonlar</p>
+              <h2 id="kategoriler" className="text-4xl leading-[1.05] md:text-6xl">
+                Işığını <span className="italic text-terracotta">seç</span>
+              </h2>
+            </div>
+            <p className="max-w-sm text-ink/70">Heykelsi formlardan çiçekli kaselere, tütsülüklerden kişiye özel tasarımlara.</p>
           </div>
+          <ul
+            data-stagger="90"
+            data-stagger-type="zoom"
+            className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:grid-rows-2 md:overflow-visible md:px-0 md:pb-0 lg:h-[40rem]"
+          >
+            {categories.slice(0, 5).map((c, i) => (
+              <li
+                key={c.id}
+                className={`w-[72vw] flex-none snap-start sm:w-[45vw] md:w-auto ${i === 0 ? "md:col-span-2 md:row-span-2" : ""}`}
+              >
+                <Link href={`/urunler?kategori=${c.slug}`} className="cat-tile aspect-[3/4] h-full md:aspect-auto md:min-h-[16rem]">
+                  <Image
+                    src={c.imageUrl || CATEGORY_PHOTOS[c.slug] || FALLBACK_PHOTOS[i % FALLBACK_PHOTOS.length]}
+                    alt=""
+                    fill
+                    sizes={i === 0 ? "(max-width: 768px) 72vw, 50vw" : "(max-width: 768px) 72vw, 25vw"}
+                    className="object-cover"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5 md:p-6">
+                    <span>
+                      <span className={`block font-serif leading-tight text-ivory ${i === 0 ? "text-3xl md:text-4xl" : "text-2xl"}`}>{c.name}</span>
+                      {i === 0 && c.description && <span className="mt-2 block max-w-sm text-sm text-ivory/75">{c.description}</span>}
+                    </span>
+                    <span className="cat-arrow flex h-10 w-10 flex-none items-center justify-center rounded-full bg-ivory/90 text-espresso" aria-hidden>
+                      →
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {categories.length > 5 && (
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {categories.slice(5).map((c) => (
+                <Link key={c.id} href={`/urunler?kategori=${c.slug}`} className="rounded-full border border-beige px-5 py-2.5 text-sm font-medium text-espresso transition hover:border-terracotta hover:text-terracotta">
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
       {/* ÖNE ÇIKAN ÜRÜNLER */}
       <section className="container-page py-20 md:py-28">
         <div data-reveal="up">
-          <SectionHeading eyebrow="Koleksiyon" title="Atölyeden yeni çıkanlar" text="Her biri elde dökülen, birbirinden biraz farklı mumlar." action={{ href: "/urunler", label: t.cta.viewAll }} />
+          <SectionHeading eyebrow="Yeni gelenler" title="Atölyeden taze çıkanlar" text="Her biri elde dökülen, birbirinden biraz farklı mumlar." action={{ href: "/urunler", label: t.cta.viewAll }} />
         </div>
         {products.length ? (
           <div data-stagger="90" className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
@@ -183,10 +237,14 @@ export default async function HomePage() {
               )}
             </div>
           </div>
-          <div data-reveal="zoom" className="relative">
-            <div className="relative mx-auto aspect-[4/5] max-w-sm overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]" data-parallax="0.06">
-              <Image src="/photos/papatya-kase.webp" alt="Papatya buketi kase mum" fill sizes="(max-width: 768px) 90vw, 384px" className="object-cover" />
+          <div data-reveal="zoom" className="relative mx-auto w-full max-w-md pb-10 pl-10 sm:pl-16">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]" data-parallax="0.06">
+              <Image src="/photos/papatya-kase.webp" alt="Papatya buketi kase mum" fill sizes="(max-width: 768px) 90vw, 448px" className="object-cover" />
             </div>
+            <div className="absolute bottom-0 left-0 aspect-square w-[45%] overflow-hidden rounded-[1.5rem] border-[6px] border-olive shadow-[0_24px_50px_-18px_rgb(0_0_0/0.55)]" data-parallax="-0.04">
+              <Image src="/photos/kalp-mum-seti.webp" alt="Kalp mum seti" fill sizes="200px" className="object-cover" />
+            </div>
+            <span className="absolute -right-2 top-6 rotate-6 rounded-full bg-flame px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-espresso shadow-lg">İsim · Tarih · Not</span>
           </div>
         </div>
         <div className="marquee relative border-t border-cream/15 py-5" aria-hidden>
