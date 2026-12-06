@@ -29,25 +29,33 @@ export function Header({ announcement }: { announcement?: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Ana sayfanın en üstünde menü, tam ekran fotoğrafın üzerinde şeffaf durur
+  const overHero = pathname === "/" && !scrolled && !open;
+
   return (
     <>
       {announcement && (
         <div className="bg-olive px-4 py-2 text-center text-xs font-medium tracking-wide text-cream">{announcement}</div>
       )}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? "bg-ivory/90 shadow-[0_1px_0_rgb(61_42_23/0.08)] backdrop-blur-md" : "bg-ivory"
+        data-over-hero={overHero ? "" : undefined}
+        className={`sticky top-0 z-40 transition-all duration-500 ${
+          overHero
+            ? "header-over-hero bg-transparent"
+            : scrolled
+              ? "bg-ivory/90 shadow-[0_1px_0_rgb(61_42_23/0.08)] backdrop-blur-md"
+              : "bg-ivory"
         }`}
       >
         <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-espresso focus:px-4 focus:py-2 focus:text-ivory">
           İçeriğe geç
         </a>
-        <div className="container-page flex h-[72px] items-center justify-between gap-6">
+        <div className="hdr-bar container-page flex h-[72px] items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-3" aria-label="MuMê Mum Atölyesi ana sayfa">
             <Image src="/brand/logo-small.jpg" alt="" width={40} height={52} className="h-12 w-auto rounded-md shadow-sm" priority />
             <span className="leading-none">
-              <span className="block font-serif text-2xl font-semibold italic text-espresso">MuMê</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.3em] text-sage">Mum Atölyesi</span>
+              <span className="hdr-logo block font-serif text-2xl font-semibold italic text-espresso">MuMê</span>
+              <span className="hdr-sub block text-[10px] font-semibold uppercase tracking-[0.3em] text-sage">Mum Atölyesi</span>
             </span>
           </Link>
 
@@ -91,7 +99,7 @@ export function Header({ announcement }: { announcement?: string }) {
 
         <div
           id="mobil-menu"
-          className={`overflow-hidden border-t border-sand bg-ivory transition-[max-height] duration-300 lg:hidden ${open ? "max-h-[40rem]" : "max-h-0 border-transparent"}`}
+          className={`overflow-hidden bg-ivory transition-[max-height] duration-300 lg:hidden ${open ? "max-h-[40rem] border-t border-sand" : "max-h-0"}`}
         >
           <nav aria-label="Mobil menü" className="container-page py-4">
             <ul className="space-y-1">

@@ -28,7 +28,7 @@ export function Panel({ title, children, className = "" }: { title?: string; chi
 const tones: Record<string, string> = {
   green: "bg-sage/20 text-olive",
   amber: "bg-flame/50 text-brown",
-  red: "bg-terracotta/15 text-[#8a3d14]",
+  red: "bg-terracotta/15 text-[#8f0f26]",
   gray: "bg-sand text-ink/70",
   dark: "bg-espresso text-cream",
 };
