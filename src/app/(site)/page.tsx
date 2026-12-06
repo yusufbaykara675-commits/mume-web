@@ -63,7 +63,7 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO — tam ekran, mum ışığında sinematik açılış */}
-      <section className="relative -mt-[72px] flex min-h-[100svh] items-end overflow-hidden bg-espresso text-ivory">
+      <section className="relative -mt-[72px] flex min-h-[100svh] items-end overflow-hidden bg-night text-ivory">
         <div className="kenburns absolute inset-0">
           <Image src={home.heroImage} alt={home.heroImageAlt} fill priority sizes="100vw" className="object-cover" />
         </div>
@@ -287,7 +287,7 @@ export default async function HomePage() {
       </section>
 
       {/* HİKÂYE — gece, mum ışığı */}
-      <section className="grain relative overflow-hidden bg-espresso py-20 text-cream md:py-28">
+      <section className="grain relative overflow-hidden bg-night py-20 text-cream md:py-28">
         <div className="container-page relative grid items-center gap-12 md:grid-cols-2">
           <div data-reveal="zoom" className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-25px_rgb(0_0_0/0.7)]">
             <div className="absolute -inset-[8%]" data-parallax="0.08">

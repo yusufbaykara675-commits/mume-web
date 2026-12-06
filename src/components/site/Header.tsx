@@ -40,14 +40,16 @@ export function Header({ announcement }: { announcement?: string }) {
       <header
         data-over-hero={overHero ? "" : undefined}
         className={`sticky top-0 z-40 transition-all duration-500 ${
-          overHero
-            ? "header-over-hero bg-transparent"
-            : scrolled
-              ? "bg-ivory/90 shadow-[0_1px_0_rgb(61_42_23/0.08)] backdrop-blur-md"
-              : "bg-ivory"
+          open
+            ? "bg-ivory"
+            : overHero
+              ? "header-over-hero bg-transparent"
+              : scrolled
+                ? "header-over-hero bg-wine/90 shadow-[0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md"
+                : "header-over-hero bg-wine"
         }`}
       >
-        <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-espresso focus:px-4 focus:py-2 focus:text-ivory">
+        <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-night focus:px-4 focus:py-2 focus:text-ivory">
           İçeriğe geç
         </a>
         <div className="hdr-bar container-page flex h-[72px] items-center justify-between gap-6">

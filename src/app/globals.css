@@ -18,6 +18,9 @@
   --color-flame: #f2cf8e;
   --color-blood: #7a0a16;
   --color-plum: #3a1446;
+  --color-night: #2a0d1d;
+  --color-nar: #c8102e;
+  --color-wine: #6a0a17;
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
@@ -61,13 +64,13 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-espresso text-ivory hover:bg-brown shadow-[var(--shadow-soft)];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-night text-ivory hover:bg-brown shadow-[var(--shadow-soft)];
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-terracotta text-ivory hover:bg-blood;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-nar text-ivory hover:bg-blood;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 border border-espresso/25 text-espresso hover:border-espresso hover:bg-espresso/5;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 border border-espresso/25 text-espresso hover:border-espresso hover:bg-night/5;
   }
   .btn-whatsapp {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-[#1f7a4d] text-white hover:bg-[#186540];
@@ -261,3 +264,37 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 
 /* Büyük, ince çizgili dekoratif başlık */
 .outline-text { -webkit-text-stroke: 1px rgb(42 13 29 / 0.22); color: transparent; }
+
+/* ------------------------------------------------------------------
+   Kırmızı zemin: sitenin genel arka planı kan kırmızısı, yazılar açık renk.
+   Kart, form, menü ve sepet gibi açık yüzeylerin içinde koyu yazı korunur.
+------------------------------------------------------------------ */
+.site-red {
+  --color-espresso: #fff4f0;
+  --color-ink: #f8e2de;
+  --color-terracotta: #ffadb8;
+  --color-sage: #f5bcc8;
+  --color-beige: rgb(255 228 222 / 0.35);
+  --color-sand: #8a1424;
+  background:
+    radial-gradient(70rem 40rem at 85% 0%, rgb(200 16 46 / 0.35), transparent 60%),
+    var(--color-wine);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+.site-red :is(.card, .input, [class*="bg-ivory"], [class*="bg-white"], [class*="bg-cream"]:not(section), [role="dialog"], .surface-light) {
+  --color-espresso: #2a0d1d;
+  --color-ink: #3d1a2b;
+  --color-terracotta: #b8142f;
+  --color-sage: #7d4a8a;
+  --color-beige: #dcbfbf;
+  --color-sand: #eedad8;
+}
+@layer base {
+  .site-red :where(.card, .input, [class*="bg-ivory"], [class*="bg-white"], [class*="bg-cream"]:not(section), [role="dialog"], .surface-light) {
+    color: var(--color-ink);
+  }
+}
+.site-red section[class*="bg-cream"] { background: rgb(0 0 0 / 0.16); }
+.site-red .card { background: rgb(255 248 246 / 0.96); }
+.site-red ::selection { background: var(--color-flame); color: #2a0d1d; }

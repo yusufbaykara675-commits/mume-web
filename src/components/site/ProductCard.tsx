@@ -35,7 +35,7 @@ export function ProductCard({ product, priority }: { product: ProductCardData; p
         {stock.tone !== "ok" && stock.tone !== "made" && (
           <span
             className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold ${
-              stock.tone === "out" ? "bg-espresso/85 text-cream" : "bg-terracotta text-white"
+              stock.tone === "out" ? "bg-night/85 text-cream" : "bg-terracotta text-white"
             }`}
           >
             {stock.label}

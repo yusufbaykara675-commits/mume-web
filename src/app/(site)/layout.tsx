@@ -15,6 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const { business, hours, home, legal } = await getSettings(["business", "hours", "home", "legal"]);
   return (
     <CartProvider>
+      <div className="site-red">
       <ScrollEffects />
       <Header announcement={home.announcement} />
       <main id="icerik">{children}</main>
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <CartDrawer />
       <CookieNotice />
       <JsonLd data={localBusinessJsonLd(business, hours)} />
+      </div>
     </CartProvider>
   );
 }

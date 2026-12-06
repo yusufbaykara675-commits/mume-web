@@ -125,7 +125,7 @@ export function FaqSection() {
             <details key={f.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-serif text-xl text-espresso marker:hidden [&::-webkit-details-marker]:hidden md:text-2xl">
                 {f.q}
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-beige text-lg transition group-open:rotate-45 group-open:bg-espresso group-open:text-ivory" aria-hidden>
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-beige text-lg transition group-open:rotate-45 group-open:bg-night group-open:text-ivory" aria-hidden>
                   +
                 </span>
               </summary>

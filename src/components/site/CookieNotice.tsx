@@ -20,7 +20,7 @@ export function CookieNotice() {
   }, []);
   if (!show) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-2xl bg-espresso p-4 text-sm text-cream shadow-2xl sm:inset-x-6 sm:bottom-6">
+    <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-2xl bg-night p-4 text-sm text-cream shadow-2xl sm:inset-x-6 sm:bottom-6">
       <p className="leading-relaxed text-cream/85">
         Sitemizde yalnızca sepetinizin hatırlanması gibi zorunlu teknik depolama kullanılır; reklam veya takip çerezi kullanılmaz.{" "}
         <Link href="/cerez-politikasi" className="text-flame underline underline-offset-2">Ayrıntılar</Link>
