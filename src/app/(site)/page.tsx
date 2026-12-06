@@ -136,7 +136,7 @@ export default async function HomePage() {
       </section>
 
       {/* KAYAN ŞERİT */}
-      <div className="marquee bg-terracotta py-4 text-ivory" aria-hidden>
+      <div className="marquee bg-gradient-to-r from-blood via-terracotta to-plum py-4 text-ivory" aria-hidden>
         <div className="marquee-track">
           {[...MARQUEE, ...MARQUEE].map((m, i) => (
             <span key={i} className="flex items-center gap-12 whitespace-nowrap text-sm font-semibold uppercase tracking-[0.28em]">
@@ -355,7 +355,7 @@ export default async function HomePage() {
             href={business.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative flex flex-col items-center gap-3 overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-cream via-sand to-[#e8c9a6] p-12 text-center shadow-[var(--shadow-soft)] transition hover:shadow-[var(--shadow-lift)]"
+            className="relative flex flex-col items-center gap-3 overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-cream via-sand to-[#e7c3cf] p-12 text-center shadow-[var(--shadow-soft)] transition hover:shadow-[var(--shadow-lift)]"
           >
             <span className="font-serif text-4xl italic text-espresso">{business.instagramHandle}</span>
             <span className="text-sm text-ink/70">Son paylaşımlarımızı görmek için Instagram&apos;ı ziyaret edin →</span>

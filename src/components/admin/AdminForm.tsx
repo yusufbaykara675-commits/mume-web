@@ -30,7 +30,7 @@ export function AdminForm({
     <form ref={ref} action={formAction} className={className}>
       {children}
       {state?.error && (
-        <p role="alert" className="rounded-xl bg-terracotta/10 px-4 py-3 text-sm text-[#8a3d14]">
+        <p role="alert" className="rounded-xl bg-terracotta/10 px-4 py-3 text-sm text-[#8f0f26]">
           {state.error}
         </p>
       )}
@@ -47,7 +47,7 @@ export function SubmitButton({ children, variant = "primary", className = "" }: 
   const { pending } = useFormStatus();
   const styles =
     variant === "danger"
-      ? "btn bg-[#a23b13] px-5 py-2.5 text-white hover:bg-[#862f0e]"
+      ? "btn bg-[#a3132c] px-5 py-2.5 text-white hover:bg-[#7a0a16]"
       : variant === "outline"
         ? "btn-outline px-5! py-2.5!"
         : "btn-primary px-5! py-2.5!";
@@ -65,7 +65,7 @@ export function ConfirmSubmit({ message, children, className = "" }: { message: 
     <button
       type="submit"
       disabled={pending}
-      className={`text-sm font-medium text-[#a23b13] hover:underline disabled:opacity-50 ${className}`}
+      className={`text-sm font-medium text-[#a3132c] hover:underline disabled:opacity-50 ${className}`}
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault();
       }}

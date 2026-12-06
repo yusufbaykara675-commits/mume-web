@@ -29,7 +29,7 @@ export default async function ReservationConfirmationPage({ params }: { params: 
   );
   const firstName = r.fullName.split(" ")[0];
   const statusTone =
-    r.status === "ONAYLANDI" ? "bg-sage/20 text-olive" : r.status === "BEKLIYOR" ? "bg-flame/40 text-brown" : "bg-terracotta/15 text-[#8a3d14]";
+    r.status === "ONAYLANDI" ? "bg-sage/20 text-olive" : r.status === "BEKLIYOR" ? "bg-flame/40 text-brown" : "bg-terracotta/15 text-[#8f0f26]";
 
   return (
     <div className="container-page py-12 md:py-20">

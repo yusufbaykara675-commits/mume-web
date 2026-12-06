@@ -2,26 +2,29 @@
 
 /* MuMê tasarım sistemi — renkler logodan türetildi */
 @theme {
-  --color-ivory: #fbf7ef;
-  --color-cream: #f6efe2;
-  --color-sand: #ecdfc8;
-  --color-beige: #dccbae;
-  --color-brown: #6e4710;
-  --color-espresso: #3d2a17;
-  --color-ink: #4a3420;
-  --color-sage: #837b3d;
-  --color-sage-soft: #b7b58f;
-  --color-olive: #5e5a2c;
-  --color-terracotta: #b65522;
-  --color-terracotta-soft: #e7b393;
-  --color-flame: #eed094;
+  /* Mor · kan kırmızısı · nar kırmızısı paleti (mum ışığı için altın vurgu korunur) */
+  --color-ivory: #fcf7f5;
+  --color-cream: #f7ebe9;
+  --color-sand: #eedad8;
+  --color-beige: #dcbfbf;
+  --color-brown: #5c1428;
+  --color-espresso: #2a0d1d;
+  --color-ink: #3d1a2b;
+  --color-sage: #7d4a8a;
+  --color-sage-soft: #c6a7cf;
+  --color-olive: #4a1a5c;
+  --color-terracotta: #b8142f;
+  --color-terracotta-soft: #f0a5b2;
+  --color-flame: #f2cf8e;
+  --color-blood: #7a0a16;
+  --color-plum: #3a1446;
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 
   --radius-card: 1.25rem;
-  --shadow-soft: 0 10px 30px -12px rgb(61 42 23 / 0.18);
-  --shadow-lift: 0 18px 40px -16px rgb(61 42 23 / 0.28);
+  --shadow-soft: 0 10px 30px -12px rgb(42 13 29 / 0.18);
+  --shadow-lift: 0 18px 40px -16px rgb(42 13 29 / 0.28);
 }
 
 @layer base {
@@ -61,7 +64,7 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-espresso text-ivory hover:bg-brown shadow-[var(--shadow-soft)];
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-terracotta text-ivory hover:bg-[#9c461b];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-terracotta text-ivory hover:bg-blood;
   }
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 border border-espresso/25 text-espresso hover:border-espresso hover:bg-espresso/5;
@@ -224,20 +227,20 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 /* Hero: sinematik karartma ve mum ışığı halesi */
 .hero-shade {
   background:
-    radial-gradient(60% 55% at 72% 62%, rgb(255 190 100 / 0.18), transparent 70%),
-    linear-gradient(90deg, rgb(28 18 9 / 0.88) 0%, rgb(28 18 9 / 0.6) 38%, rgb(28 18 9 / 0.15) 70%, rgb(28 18 9 / 0.05) 100%),
-    linear-gradient(0deg, rgb(28 18 9 / 0.75) 0%, transparent 35%),
-    linear-gradient(180deg, rgb(28 18 9 / 0.55) 0%, transparent 22%);
+    radial-gradient(60% 55% at 72% 62%, rgb(220 40 70 / 0.22), transparent 70%),
+    linear-gradient(90deg, rgb(30 8 22 / 0.88) 0%, rgb(30 8 22 / 0.6) 38%, rgb(30 8 22 / 0.15) 70%, rgb(30 8 22 / 0.05) 100%),
+    linear-gradient(0deg, rgb(30 8 22 / 0.75) 0%, transparent 35%),
+    linear-gradient(180deg, rgb(30 8 22 / 0.55) 0%, transparent 22%);
 }
 @media (max-width: 767px) {
   .hero-shade {
     background:
-      linear-gradient(0deg, rgb(28 18 9 / 0.92) 0%, rgb(28 18 9 / 0.55) 55%, rgb(28 18 9 / 0.35) 100%),
-      linear-gradient(180deg, rgb(28 18 9 / 0.55) 0%, transparent 25%);
+      linear-gradient(0deg, rgb(30 8 22 / 0.92) 0%, rgb(30 8 22 / 0.55) 55%, rgb(30 8 22 / 0.35) 100%),
+      linear-gradient(180deg, rgb(30 8 22 / 0.55) 0%, transparent 25%);
   }
 }
 
-.scroll-cue { position: relative; width: 1px; height: 56px; background: rgb(251 247 239 / 0.25); overflow: hidden; }
+.scroll-cue { position: relative; width: 1px; height: 56px; background: rgb(252 247 245 / 0.25); overflow: hidden; }
 .scroll-cue::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--color-flame); }
 @media (prefers-reduced-motion: no-preference) {
   .scroll-cue::after { animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
@@ -250,11 +253,11 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 .cat-tile:hover img { transform: scale(1.07); }
 .cat-tile::after {
   content: ""; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(0deg, rgb(28 18 9 / 0.78) 0%, rgb(28 18 9 / 0.15) 50%, transparent 75%);
+  background: linear-gradient(0deg, rgb(30 8 22 / 0.78) 0%, rgb(30 8 22 / 0.15) 50%, transparent 75%);
   transition: opacity 0.5s ease;
 }
 .cat-tile .cat-arrow { transition: transform 0.4s ease, background 0.4s ease; }
 .cat-tile:hover .cat-arrow { transform: translateX(4px) rotate(-45deg); background: var(--color-flame); color: var(--color-espresso); }
 
 /* Büyük, ince çizgili dekoratif başlık */
-.outline-text { -webkit-text-stroke: 1px rgb(61 42 23 / 0.22); color: transparent; }
+.outline-text { -webkit-text-stroke: 1px rgb(42 13 29 / 0.22); color: transparent; }

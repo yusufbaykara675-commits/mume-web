@@ -70,7 +70,7 @@ export function FormAlert({ tone, children }: { tone: "error" | "success"; child
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`rounded-xl px-4 py-3 text-sm ${tone === "error" ? "bg-terracotta/10 text-[#8a3d14]" : "bg-sage/15 text-olive"}`}
+      className={`rounded-xl px-4 py-3 text-sm ${tone === "error" ? "bg-terracotta/10 text-[#8f0f26]" : "bg-sage/15 text-olive"}`}
     >
       {children}
     </div>
