@@ -10,7 +10,7 @@ import { PaymentLogos } from "./PaymentLogos";
 export function Footer({ business, hours, legal }: { business: Settings["business"]; hours: Settings["hours"]; legal: Settings["legal"] }) {
   const wa = whatsappLink(business.whatsapp, "Merhaba MuMê, bilgi almak istiyorum.");
   return (
-    <footer className="mt-24 bg-espresso text-cream">
+    <footer className="mt-24 bg-night text-cream">
       <div className="container-page grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-4">
           <div className="flex items-center gap-4">

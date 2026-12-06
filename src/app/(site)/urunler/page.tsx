@@ -53,7 +53,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
           <li className="flex-none">
             <Link
               href={catHref()}
-              className={`block rounded-full px-4 py-2 text-sm font-medium transition ${!active ? "bg-espresso text-ivory" : "border border-beige text-espresso hover:border-espresso"}`}
+              className={`block rounded-full px-4 py-2 text-sm font-medium transition ${!active ? "bg-night text-ivory" : "border border-beige text-espresso hover:border-espresso"}`}
             >
               {t.shop.all}
             </Link>
@@ -62,7 +62,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
             <li key={c.id} className="flex-none">
               <Link
                 href={catHref(c.slug)}
-                className={`block rounded-full px-4 py-2 text-sm font-medium transition ${active?.id === c.id ? "bg-espresso text-ivory" : "border border-beige text-espresso hover:border-espresso"}`}
+                className={`block rounded-full px-4 py-2 text-sm font-medium transition ${active?.id === c.id ? "bg-night text-ivory" : "border border-beige text-espresso hover:border-espresso"}`}
                 aria-current={active?.id === c.id ? "page" : undefined}
               >
                 {c.name}

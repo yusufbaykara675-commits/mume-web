@@ -29,7 +29,7 @@ function OptionGroup({ label, options, value, onChange }: { label: string; optio
         {options.map((o) => (
           <label key={o} className="cursor-pointer">
             <input type="radio" className="peer sr-only" name={label} value={o} checked={value === o} onChange={() => onChange(o)} />
-            <span className="block rounded-full border border-beige px-4 py-2 text-sm transition peer-checked:border-espresso peer-checked:bg-espresso peer-checked:text-ivory peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta hover:border-espresso">
+            <span className="block rounded-full border border-beige px-4 py-2 text-sm transition peer-checked:border-espresso peer-checked:bg-night peer-checked:text-ivory peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta hover:border-espresso">
               {o}
             </span>
           </label>

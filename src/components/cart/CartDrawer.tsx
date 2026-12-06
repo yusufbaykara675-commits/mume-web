@@ -25,7 +25,7 @@ export function CartDrawer() {
   return (
     <div className={`fixed inset-0 z-50 ${drawerOpen ? "" : "pointer-events-none"}`} aria-hidden={!drawerOpen}>
       <div
-        className={`absolute inset-0 bg-espresso/40 backdrop-blur-[2px] transition-opacity duration-300 ${drawerOpen ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 bg-night/40 backdrop-blur-[2px] transition-opacity duration-300 ${drawerOpen ? "opacity-100" : "opacity-0"}`}
         onClick={() => setDrawerOpen(false)}
       />
       <aside
