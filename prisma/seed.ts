@@ -366,6 +366,30 @@ async function main() {
     await prisma.siteSetting.create({ data: { key: "migration_shipping_v1", value: { at: new Date().toISOString() } } });
     console.log("✔ Kargo ücreti ürün tutarının %10'u olarak ayarlandı");
   }
+
+  // 9) Etsy fiyat eşitlemesi (6 Aralık 2026, işletme sahibinin onayıyla): Etsy mağazasında
+  // (MumeCandleAtelie) karşılığı olan ürünlerin site fiyatı Etsy'deki TL fiyatına çekilir. Bir kez çalışır.
+  const etsyFlag = await prisma.siteSetting.findUnique({ where: { key: "migration_etsy_prices_v1" } });
+  if (!etsyFlag) {
+    const etsyPrices: Record<string, number> = {
+      "Kabartma Atlı Sütun Mum": 700,
+      "Masal Evi Sütun Mum": 800,
+      "Antik Büst Mum": 700,
+      "Gözü Bağlı Kadın Heykel Mum": 400,
+      "Doğa Kadını Sütun Mum": 400,
+      "Yılbaşı Ağacı Kabartma Sütun Mum": 600,
+      "Bordo Gül Mum": 700,
+      "Çizgili Yumurta Mum": 550,
+    };
+    const updated: string[] = [];
+    const missing: string[] = [];
+    for (const [name, lira] of Object.entries(etsyPrices)) {
+      const res = await prisma.product.updateMany({ where: { name }, data: { priceCents: lira * 100 } });
+      (res.count > 0 ? updated : missing).push(name);
+    }
+    await prisma.siteSetting.create({ data: { key: "migration_etsy_prices_v1", value: { at: new Date().toISOString(), updated, missing } } });
+    console.log(`✔ Etsy fiyatları: ${updated.length} ürün güncellendi${missing.length ? `, bulunamayan: ${missing.join(", ")}` : ""}`);
+  }
 }
 
 main()
