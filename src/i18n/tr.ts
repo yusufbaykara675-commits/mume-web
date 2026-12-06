@@ -48,6 +48,8 @@ export const tr = {
     remove: "Kaldır",
     checkout: "Siparişi Tamamla",
     shippingNote: "Kargo ücreti ve ödeme bilgisi WhatsApp üzerinden iletilir.",
+    cashDiscount: "Nakit ödemede %10 indirim",
+    cashDiscountNote: "Nakit ödemelerde ürün tutarına %10 indirim uygulanır.",
   },
   footer: {
     rights: "Tüm hakları saklıdır.",

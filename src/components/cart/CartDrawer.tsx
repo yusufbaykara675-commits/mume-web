@@ -7,6 +7,7 @@ import { useCart } from "./CartProvider";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/i18n";
 import { QuantityInput } from "./QuantityInput";
+import { CashDiscountNote } from "./CashDiscountNote";
 
 export function CartDrawer() {
   const { lines, drawerOpen, setDrawerOpen, subtotalCents, hasUnpriced, setQuantity, remove } = useCart();
@@ -80,6 +81,7 @@ export function CartDrawer() {
                 <span className="font-semibold">{formatPrice(subtotalCents)}</span>
               </div>
               {hasUnpriced && <p className="text-xs text-ink/60">{t.cart.unpriced}</p>}
+              <CashDiscountNote />
               <p className="text-xs text-ink/60">{t.cart.shippingNote}</p>
               <Link href="/sepet" onClick={() => setDrawerOpen(false)} className="btn-primary w-full">
                 {t.cart.checkout}

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantityInput } from "@/components/cart/QuantityInput";
+import { CashDiscountNote } from "@/components/cart/CashDiscountNote";
 import { Field, FormAlert, Honeypot, KvkkCheckbox, Spinner } from "./FormBits";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validators";
 import { createOrder } from "@/actions/public";
@@ -165,6 +166,7 @@ export function CheckoutView({
             <span className="font-semibold">{formatPrice(cart.subtotalCents)}</span>
           </div>
           {cart.hasUnpriced && <p className="text-xs text-ink/60">{t.cart.unpriced}</p>}
+          <CashDiscountNote className="mt-3" />
           {byCard ? (
             <p className="text-xs text-ink/60">Kartla ödemede ürünler ve kargo dahil tutarın tamamı tek seferde ödenir.</p>
           ) : (
@@ -277,6 +279,7 @@ export function CheckoutView({
           ) : (
             <input type="hidden" value="WHATSAPP" {...register("payWith")} />
           )}
+          <CashDiscountNote />
 
           <div className="space-y-3 rounded-xl bg-cream/60 p-4">
             <div>
