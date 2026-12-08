@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { hasDatabase } from "@/lib/demo";
 import { createSession, destroySession, hashPassword, requireAdmin, verifyPassword } from "@/lib/auth";
@@ -51,4 +52,29 @@ export async function changePassword(_prev: ActionState, fd: FormData): Promise<
   if (!user || !(await verifyPassword(current, user.passwordHash))) return { error: "Mevcut şifre hatalı." };
   await prisma.adminUser.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } });
   return { ok: "Şifreniz güncellendi." };
+}
+
+/** Yeni yönetici ekler (yalnızca giriş yapmış bir yönetici). */
+export async function addAdmin(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const name = str(fd, "name", 80) || "Yönetici";
+  const email = str(fd, "email", 200).toLowerCase();
+  const password = str(fd, "password", 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Geçerli bir e-posta adresi girin." };
+  if (password.length < 10) return { error: "Şifre en az 10 karakter olmalı." };
+  if (await prisma.adminUser.findUnique({ where: { email } })) return { error: "Bu e-posta ile bir yönetici zaten var." };
+  await prisma.adminUser.create({ data: { name, email, passwordHash: await hashPassword(password) } });
+  revalidatePath("/yonetim/hesap");
+  return { ok: `${email} yönetici olarak eklendi. Bu e-posta ve şifreyle giriş yapabilir.` };
+}
+
+/** Başka bir yöneticiyi siler; kendi hesabınızı ve son yöneticiyi silemezsiniz. Silinen hesabın oturumu hemen geçersiz olur. */
+export async function removeAdmin(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const session = await requireAdmin();
+  const id = str(fd, "id", 40);
+  if (id === session.sub) return { error: "Kendi hesabınızı silemezsiniz." };
+  if ((await prisma.adminUser.count()) <= 1) return { error: "Son yönetici silinemez." };
+  await prisma.adminUser.delete({ where: { id } }).catch(() => undefined);
+  revalidatePath("/yonetim/hesap");
+  return { ok: "Yönetici silindi." };
 }
