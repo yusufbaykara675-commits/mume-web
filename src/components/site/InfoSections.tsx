@@ -96,7 +96,7 @@ const FAQ = [
   },
   {
     q: "Van dışına gönderim yapıyor musunuz?",
-    a: "Kargo ile gönderim seçeneği sunuyoruz. Kargo ücreti ve tahmini teslim süresi, sipariş teyidi sırasında size bildirilir. Van'dan atölyemizden teslim almayı da seçebilirsiniz.",
+    a: "Türkiye'nin her yerine ücretsiz kargo ile gönderim yapıyoruz. Tahmini teslim süresi sipariş teyidinde bildirilir. Van'dan atölyemizden teslim almayı da seçebilirsiniz.",
   },
   {
     q: "Workshop'a katılmak için deneyim gerekiyor mu?",
@@ -143,7 +143,7 @@ export function ProductInfo() {
   const items = [
     {
       t: "Teslimat",
-      d: "Kargo ile gönderim veya Van'da atölyeden teslim alma seçenekleri vardır. Kargo ücreti ve tahmini teslim süresi sipariş teyidinde bildirilir.",
+      d: "Ücretsiz kargo ile gönderim veya Van'da atölyeden teslim alma seçenekleri vardır. Tahmini teslim süresi sipariş teyidinde bildirilir.",
     },
     {
       t: "Kişiselleştirme",

@@ -43,7 +43,7 @@ ${sellerBlock}
 Satın alınan ürünlerin adı, adedi, rengi/kokusu, vergiler dahil satış fiyatı ve toplam tutar, sipariş sırasında oluşturulan sipariş özetinde yer alır ve bu formun ayrılmaz parçasıdır.
 
 - Ödeme yöntemleri: **[Havale/EFT, kredi kartı (iyzico) vb. — kullandığınız yöntemleri yazın]**
-- Kargo ücreti: **[Kargo ücretini veya hangi tutarın üzerinde ücretsiz olduğunu yazın]**
+- Kargo ücreti: Ücretsiz (alıcıdan kargo ücreti alınmaz)
 
 ## Teslimat
 Ürünler, alıcının sipariş sırasında belirttiği adrese kargo ile gönderilir veya atölyeden teslim alınır. Teslim süresi **[ör. siparişin onaylanmasından itibaren X iş günü]** olup yasal üst sınır olan 30 günü geçemez.
@@ -83,7 +83,7 @@ Bu sözleşmenin konusu, alıcının {{SITE}} üzerinden elektronik ortamda sipa
 ## 5. Teslimat
 - Ürünler alıcının belirttiği adrese kargo ile gönderilir veya atölyeden teslim alınır.
 - Teslim süresi **[ör. X iş günü]** olup yasal üst sınır olan 30 günü geçemez.
-- Kargo ücreti: **[kargo ücretini yazın]**
+- Kargo ücreti: Ücretsiz (alıcıdan kargo ücreti alınmaz)
 - **[Teslimatta paketin kontrol edilmesi ve hasarlı teslimatta ne yapılacağına ilişkin kuralınızı yazın]**
 
 ## 6. Cayma hakkı
@@ -105,7 +105,7 @@ Alıcı, siparişi onaylamadan önce Ön Bilgilendirme Formu'nu ve bu sözleşme
   deliveryReturns: `## Teslimat
 - Siparişler **[hazırlık süresini yazın, ör. X iş günü]** içinde hazırlanıp kargoya verilir. Teslim süresi hiçbir durumda 30 günü geçmez.
 - Kargo firması: **[çalıştığınız kargo firmasını yazın]**
-- Kargo ücreti: **[kargo ücretini veya ücretsiz kargo koşulunu yazın]**
+- Kargo ücreti: Ücretsiz (alıcıdan kargo ücreti alınmaz)
 - Van içinde atölyeden teslim almak mümkündür: {{ADRES}}
 
 Mumlar kırılabilir ve ısıya duyarlı ürünlerdir; özenle paketlenerek gönderilir. **[Teslimatta paketin kontrolüne ve hasarlı ürün bildirimine ilişkin kuralınızı yazın.]**

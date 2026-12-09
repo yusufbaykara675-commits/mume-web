@@ -47,7 +47,7 @@ export const tr = {
     unpriced: "Fiyatı teyit edilecek ürünler WhatsApp'ta netleştirilir.",
     remove: "Kaldır",
     checkout: "Siparişi Tamamla",
-    shippingNote: "Kargo ücreti ve ödeme bilgisi WhatsApp üzerinden iletilir.",
+    shippingNote: "Kargo ücretsizdir. Ödeme bilgisi WhatsApp üzerinden iletilir.",
     cashDiscount: "Nakit ödemede %10 indirim",
     cashDiscountNote: "Nakit ödemelerde ürün tutarına %10 indirim uygulanır.",
   },

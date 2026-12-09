@@ -376,6 +376,45 @@ async function main() {
     await prisma.siteSetting.create({ data: { key: "migration_shipping_v2", value: { at: new Date().toISOString() } } });
     console.log("✔ Kargo: 150 TL, 2 ve üzeri üründe ücretsiz");
   }
+  // 10) Kargo ücretsiz + fiyat revizyonu (işletme sahibinin 9 Aralık 2026 kararı). Bir kez çalışır.
+  const revFlag = await prisma.siteSetting.findUnique({ where: { key: "migration_revizyon_v1" } });
+  if (!revFlag) {
+    const cur = await prisma.siteSetting.findUnique({ where: { key: "shipping" } });
+    const value = { ...((cur?.value as Record<string, unknown> | null) ?? {}), percent: null, feeCents: 0, freeFromQty: null, freeOverCents: null };
+    await prisma.siteSetting.upsert({ where: { key: "shipping" }, update: { value }, create: { key: "shipping", value } });
+
+    const prices: [string, number][] = [
+      ["Renkli Jel Kavanoz Mum", 600],
+      ["Mantar Ev Mum", 650],
+      ["Kavanoz Mum", 600],
+      ["Yılbaşı Ağacı Kabartma Sütun Mum", 750],
+      ["Hamsa Eli Mum", 600],
+      ["Ayıcık Mum", 650],
+      ["Doğa Kadını Sütun Mum", 500],
+      ["Kabarcık Küp Mum", 500],
+      ["Örgü Desenli Küre Mum", 400],
+      ["Örgü Desenli Sütun Mum", 400],
+      ["Balkabağı Mum", 400],
+      ["Deniz Kabuğu Mum", 500],
+      ["El Boyaması Çiçekli Çubuk Tütsülük", 500],
+      ["El Boyaması Tüy Formlu Tütsülük", 300],
+      ["Renkli Desenli Ahşap Çubuk Tütsülük", 300],
+      ["Mermer Desenli Taş Geri Akış Tütsülük", 400],
+      ["Yaprak Formlu Ahşap Çubuk Tütsülük", 700],
+      ["Yaprak Formlu Konik Tütsülük", 700],
+      ["Lotus Şelale Geri Akış Tütsülük", 600],
+    ];
+    const missing: string[] = [];
+    for (const [name, lira] of prices) {
+      const r = await prisma.product.updateMany({ where: { name }, data: { priceCents: lira * 100 } });
+      if (r.count === 0) missing.push(name);
+    }
+    const hidden = await prisma.product.updateMany({ where: { name: "Kabartma Desenli Küp Mum" }, data: { isActive: false } });
+    if (hidden.count === 0) missing.push("Kabartma Desenli Küp Mum");
+
+    await prisma.siteSetting.create({ data: { key: "migration_revizyon_v1", value: { at: new Date().toISOString(), missing } } });
+    console.log(`✔ Kargo ücretsiz; fiyatlar güncellendi${missing.length ? ` — bulunamayan: ${missing.join(", ")}` : ""}`);
+  }
 }
 
 main()

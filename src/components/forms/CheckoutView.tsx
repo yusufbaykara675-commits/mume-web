@@ -213,7 +213,7 @@ export function CheckoutView({
             <legend className="label">Teslimat şekli *</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                { v: "KARGO", l: "Kargo ile gönderim", d: "Türkiye'nin her yerine" },
+                { v: "KARGO", l: "Kargo ile gönderim", d: "Türkiye'nin her yerine · ücretsiz" },
                 { v: "ATOLYEDEN_TESLIM", l: "Atölyeden teslim al", d: "Van, Şerefiye Mah." },
               ].map((o) => (
                 <label key={o.v} className="cursor-pointer">
