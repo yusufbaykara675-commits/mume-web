@@ -5,6 +5,8 @@ import { useCart } from "./CartProvider";
 import { QuantityInput } from "./QuantityInput";
 import type { StockInfo } from "@/lib/stock";
 import { t } from "@/i18n";
+import { formatPrice } from "@/lib/format";
+import { fragranceSurchargeCents, SCENT_SURCHARGE_CENTS, UNSCENTED } from "@/lib/fragrance";
 
 type Props = {
   product: {
@@ -44,6 +46,7 @@ export function AddToCart({ product, stock }: Props) {
   const [color, setColor] = useState(product.colors[0] ?? "");
   const [fragrance, setFragrance] = useState(product.fragrances[0] ?? "");
   const [qty, setQty] = useState(1);
+  const unitPriceCents = product.priceCents === null ? null : product.priceCents + fragranceSurchargeCents(fragrance || null);
   const [added, setAdded] = useState(false);
 
   if (!stock.purchasable) {
@@ -57,8 +60,34 @@ export function AddToCart({ product, stock }: Props) {
   return (
     <div>
       {product.colors.length > 0 && <OptionGroup label={t.shop.color} options={product.colors} value={color} onChange={setColor} />}
-      {product.fragrances.length > 0 && (
-        <OptionGroup label={t.shop.fragrance} options={product.fragrances} value={fragrance} onChange={setFragrance} />
+      {product.fragrances.length > 8 ? (
+        <div className="mb-5">
+          <label htmlFor="fragrance" className="mb-2 block text-sm font-medium text-espresso">
+            {t.shop.fragrance}
+            {product.fragrances.includes(UNSCENTED) && (
+              <span className="font-normal text-ink/60"> — kokulu seçimde +{formatPrice(SCENT_SURCHARGE_CENTS)}</span>
+            )}
+          </label>
+          <select
+            id="fragrance"
+            className="w-full rounded-full border border-beige bg-ivory px-4 py-2.5 text-sm focus:border-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            value={fragrance}
+            onChange={(e) => setFragrance(e.target.value)}
+          >
+            {product.fragrances.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+          {product.priceCents !== null && fragranceSurchargeCents(fragrance) > 0 && (
+            <p className="mt-2 text-sm text-ink/70">Bu seçimle fiyat: {formatPrice(unitPriceCents)}</p>
+          )}
+        </div>
+      ) : (
+        product.fragrances.length > 0 && (
+          <OptionGroup label={t.shop.fragrance} options={product.fragrances} value={fragrance} onChange={setFragrance} />
+        )
       )}
       <div className="flex gap-3">
         <QuantityInput value={qty} max={stock.max} onChange={(v) => setQty(Math.max(1, Math.min(stock.max, v)))} />
@@ -71,7 +100,7 @@ export function AddToCart({ product, stock }: Props) {
               slug: product.slug,
               name: product.name,
               image: product.image,
-              unitPriceCents: product.priceCents,
+              unitPriceCents,
               color: color || null,
               fragrance: fragrance || null,
               quantity: qty,

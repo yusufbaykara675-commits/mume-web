@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { effectiveFragrances } from "@/lib/fragrance";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { demoProducts, hasDatabase } from "@/lib/demo";
@@ -118,7 +119,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 image: images[0]?.url ?? null,
                 priceCents: product.priceCents,
                 colors: product.colors,
-                fragrances: product.fragrances,
+                fragrances: effectiveFragrances(product.fragrances, product.category?.slug),
               }}
               stock={stock}
             />

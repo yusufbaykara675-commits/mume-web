@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { effectiveFragrances, fragranceSurchargeCents } from "@/lib/fragrance";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getClientIp, looksLikeSpam, rateLimit } from "@/lib/security";
@@ -49,7 +50,7 @@ export async function createOrder(
 
   // Fiyat ve stok her zaman veritabanından yeniden okunur — istemciye güvenilmez.
   const ids = [...new Set(items.data.map((i) => i.productId))];
-  const products = await prisma.product.findMany({ where: { id: { in: ids }, isActive: true } });
+  const products = await prisma.product.findMany({ where: { id: { in: ids }, isActive: true }, include: { category: { select: { slug: true } } } });
   const byId = new Map(products.map((p) => [p.id, p]));
 
   const lines: Prisma.OrderItemCreateWithoutOrderInput[] = [];
@@ -62,13 +63,15 @@ export async function createOrder(
       return { ok: false, error: `"${p.name}" için yeterli stok yok (kalan: ${Math.max(0, p.stock)}).` };
     }
     const color = item.color && p.colors.includes(item.color) ? item.color : null;
-    const fragrance = item.fragrance && p.fragrances.includes(item.fragrance) ? item.fragrance : null;
-    if (p.priceCents === null) hasUnpriced = true;
-    else total += p.priceCents * item.quantity;
+    const fragranceOptions = effectiveFragrances(p.fragrances, p.category?.slug);
+    const fragrance = item.fragrance && fragranceOptions.includes(item.fragrance) ? item.fragrance : null;
+    const unitPriceCents = p.priceCents === null ? null : p.priceCents + fragranceSurchargeCents(fragrance);
+    if (unitPriceCents === null) hasUnpriced = true;
+    else total += unitPriceCents * item.quantity;
     lines.push({
       product: { connect: { id: p.id } },
       productName: p.name,
-      unitPriceCents: p.priceCents,
+      unitPriceCents,
       quantity: item.quantity,
       color,
       fragrance,
