@@ -34,6 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
+  other: { "p:domain_verify": "f1c9a97a98e30d898ce6c684c4782b7b" },
 };
 
 export const viewport: Viewport = {
