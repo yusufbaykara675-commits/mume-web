@@ -23,7 +23,7 @@ export function CheckoutView({
   hasWhatsapp: boolean;
   previewMode?: boolean;
   instagramUrl?: string;
-  card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null; percent: number | null };
+  card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null; percent: number | null; freeFromQty: number | null };
 }) {
   const cart = useCart();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -55,6 +55,8 @@ export function CheckoutView({
   const shipping =
     delivery === "ATOLYEDEN_TESLIM"
       ? 0
+      : card?.freeFromQty != null && cart.count >= card.freeFromQty
+        ? 0
       : card?.freeOverCents != null && cart.subtotalCents >= card.freeOverCents
         ? 0
         : card?.percent != null
@@ -269,6 +271,9 @@ export function CheckoutView({
                   <div className="flex justify-between border-t border-sand pt-1 font-semibold">
                     <span>Ödenecek tutar</span><span>{shipping === null ? "—" : formatPrice(cart.subtotalCents + shipping)}</span>
                   </div>
+                  {card.freeFromQty != null && delivery === "KARGO" && cart.count < card.freeFromQty && (
+                    <p className="pt-1 text-xs font-semibold text-terracotta">{card.freeFromQty}. ürünü ekleyin, kargo ücretsiz olsun!</p>
+                  )}
                   {shipping === null && (
                     <p className="pt-1 text-xs text-terracotta">Kargolu siparişlerde kartla ödeme henüz açık değil. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz.</p>
                   )}

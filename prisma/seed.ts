@@ -366,6 +366,16 @@ async function main() {
     await prisma.siteSetting.create({ data: { key: "migration_shipping_v1", value: { at: new Date().toISOString() } } });
     console.log("✔ Kargo ücreti ürün tutarının %10'u olarak ayarlandı");
   }
+
+  // 9) Kargo (işletme sahibinin yeni kararı): sabit 150 TL, 2 ve üzeri üründe ücretsiz.
+  const shipFlag2 = await prisma.siteSetting.findUnique({ where: { key: "migration_shipping_v2" } });
+  if (!shipFlag2) {
+    const cur = await prisma.siteSetting.findUnique({ where: { key: "shipping" } });
+    const value = { ...((cur?.value as Record<string, unknown> | null) ?? {}), percent: null, feeCents: 15000, freeFromQty: 2 };
+    await prisma.siteSetting.upsert({ where: { key: "shipping" }, update: { value }, create: { key: "shipping", value } });
+    await prisma.siteSetting.create({ data: { key: "migration_shipping_v2", value: { at: new Date().toISOString() } } });
+    console.log("✔ Kargo: 150 TL, 2 ve üzeri üründe ücretsiz");
+  }
 }
 
 main()

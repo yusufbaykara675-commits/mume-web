@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function CartPage() {
   const business = await getSetting("business");
   const shipping = await getSetting("shipping");
-  const card = { enabled: paymentsEnabled(), sandbox: paymentsSandbox(), feeCents: shipping.feeCents, freeOverCents: shipping.freeOverCents, percent: shipping.percent };
+  const card = { enabled: paymentsEnabled(), sandbox: paymentsSandbox(), feeCents: shipping.feeCents, freeOverCents: shipping.freeOverCents, percent: shipping.percent, freeFromQty: shipping.freeFromQty };
   return (
     <div className="container-page py-12 md:py-16">
       <h1 className="mb-10 text-5xl">Sepetiniz</h1>

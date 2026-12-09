@@ -86,7 +86,8 @@ export async function createOrder(
     if (!paymentsEnabled()) return { ok: false, error: "Kartla ödeme şu an kullanılamıyor. Lütfen WhatsApp ile sipariş verin." };
     if (hasUnpriced || total <= 0)
       return { ok: false, error: "Sepetinizde fiyatı belirlenmemiş ürün var; bu sipariş için WhatsApp ile devam edin." };
-    const s = shippingCentsFor(await getSetting("shipping"), f.deliveryMethod, total);
+    const qty = items.data.reduce((a, i) => a + i.quantity, 0);
+    const s = shippingCentsFor(await getSetting("shipping"), f.deliveryMethod, total, qty);
     if (s === null)
       return { ok: false, error: "Kargo ücreti henüz belirlenmediği için kargolu siparişlerde kartla ödeme yapılamıyor. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz." };
     shippingCents = s;

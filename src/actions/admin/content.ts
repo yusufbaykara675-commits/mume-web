@@ -233,7 +233,10 @@ export async function saveShipping(_prev: ActionState, fd: FormData): Promise<Ac
     if (percent !== null && (!Number.isFinite(percent) || percent < 0 || percent > 100)) throw new FormError("Kargo yüzdesi 0 ile 100 arasında olmalı.");
     const freeOverCents = parsePriceToCents(str(fd, "freeOver", 20));
     if ((feeCents !== null && feeCents < 0) || (freeOverCents !== null && freeOverCents < 0)) throw new FormError("Tutarlar negatif olamaz.");
-    await saveSetting("shipping", { feeCents, freeOverCents, percent });
+    const qtyRaw = str(fd, "freeFromQty", 5);
+    const freeFromQty = qtyRaw ? Number.parseInt(qtyRaw, 10) : null;
+    if (freeFromQty !== null && (!Number.isInteger(freeFromQty) || freeFromQty < 1)) throw new FormError("Ücretsiz kargo adedi 1 veya daha büyük bir sayı olmalı.");
+    await saveSetting("shipping", { feeCents, freeOverCents, percent, freeFromQty });
     return done("Kargo ücreti kaydedildi.");
   } catch (err) {
     return toErrorState(err);
