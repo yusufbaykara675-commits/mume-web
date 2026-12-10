@@ -6,8 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { contactSchema, type ContactInput } from "@/lib/validators";
 import { sendContactMessage } from "@/actions/public";
 import { Field, FormAlert, Honeypot, KvkkCheckbox, Spinner } from "./FormBits";
+import { useT } from "@/i18n/client";
 
 export function ContactForm() {
+  const t = useT();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const {
@@ -36,9 +38,9 @@ export function ContactForm() {
   if (sent) {
     return (
       <div className="mt-6">
-        <FormAlert tone="success">Mesajınız bize ulaştı. En kısa sürede size dönüş yapacağız. Teşekkür ederiz!</FormAlert>
+        <FormAlert tone="success">{t("Mesajınız bize ulaştı. En kısa sürede size dönüş yapacağız. Teşekkür ederiz!")}</FormAlert>
         <button className="btn-outline mt-4" onClick={() => setSent(false)}>
-          Yeni mesaj yaz
+          {t("Yeni mesaj yaz")}
         </button>
       </div>
     );
@@ -61,21 +63,21 @@ export function ContactForm() {
           <input id="c-email" type="email" autoComplete="email" className="input" {...register("email")} />
         </Field>
         <Field label="Konu" htmlFor="c-subject" error={errors.subject}>
-          <input id="c-subject" className="input" placeholder="Kişiye özel sipariş, workshop…" {...register("subject")} />
+          <input id="c-subject" className="input" placeholder={t("Kişiye özel sipariş, workshop…")} {...register("subject")} />
         </Field>
       </div>
       <Field label="Mesajınız *" htmlFor="c-message" error={errors.message}>
         <textarea id="c-message" rows={5} className="input" {...register("message")} />
       </Field>
       <KvkkCheckbox register={register("kvkkConsent")} error={errors.kvkkConsent} purpose="mesajıma yanıt verilmesi" />
-      {serverError && <FormAlert tone="error">{serverError}</FormAlert>}
+      {serverError && <FormAlert tone="error">{t(serverError)}</FormAlert>}
       <button type="submit" disabled={isSubmitting} className="btn-primary w-full sm:w-auto">
         {isSubmitting ? (
           <>
-            <Spinner /> Gönderiliyor…
+            <Spinner /> {t("Gönderiliyor…")}
           </>
         ) : (
-          "Mesajı Gönder"
+          t("Mesajı Gönder")
         )}
       </button>
     </form>

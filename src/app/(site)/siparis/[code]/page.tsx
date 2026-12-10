@@ -9,8 +9,12 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { paymentsEnabled } from "@/lib/payments";
 import { finalizeIyzicoToken } from "@/lib/payments/checkout";
 import { RetryPaymentButton } from "@/components/forms/RetryPaymentButton";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Sipariş Durumu", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Sipariş Durumu"), robots: { index: false, follow: false } };
+}
 
 export default async function OrderStatusPage({ params }: { params: Promise<{ code: string }> }) {
   if (!hasDatabase) notFound();
@@ -28,7 +32,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ co
     }
   }
 
-  const business = await getSetting("business");
+  const [business, t] = await Promise.all([getSetting("business"), getT()]);
   const wa = whatsappLink(business.whatsapp, `Merhaba, ${order.code} numaralı siparişim hakkında yazıyorum.`);
   const paid = order.paymentStatus === "ODENDI";
   const failed = order.paymentStatus === "BASARISIZ";
@@ -40,42 +44,42 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ co
       <div className="card p-6 text-center md:p-10">
         <p className="font-serif text-5xl" aria-hidden>{paid ? "🕯️" : failed ? "⚠️" : "⏳"}</p>
         <h1 className="mt-4 text-3xl md:text-4xl">
-          {!isCard ? "Siparişiniz alındı" : paid ? "Ödemeniz alındı, teşekkürler!" : failed ? "Ödeme tamamlanamadı" : "Ödemeniz kontrol ediliyor"}
+          {t(!isCard ? "Siparişiniz alındı" : paid ? "Ödemeniz alındı, teşekkürler!" : failed ? "Ödeme tamamlanamadı" : "Ödemeniz kontrol ediliyor")}
         </h1>
         <p className="mt-3 text-ink/70">
-          Sipariş numaranız: <strong className="tracking-wider text-espresso">{order.code}</strong>
+          {t("Sipariş numaranız:")} <strong className="tracking-wider text-espresso">{order.code}</strong>
         </p>
         <p className="mt-4 text-sm leading-relaxed text-ink/70">
-          {!isCard
+          {t(!isCard
             ? "Siparişiniz WhatsApp üzerinden teyit edildikten sonra hazırlanır."
             : paid
               ? "Ödemeniz iyzico tarafından onaylandı. Siparişinizi özenle hazırlayıp sizinle iletişime geçeceğiz."
               : failed
                 ? "Kartınızdan çekim yapılmadı. Tekrar deneyebilir veya WhatsApp üzerinden bize ulaşabilirsiniz."
-                : "Ödeme sonucunuz henüz kesinleşmedi. Birkaç dakika içinde bu sayfayı yenileyebilirsiniz; kesinleşmeden siparişiniz hazırlanmaz."}
+                : "Ödeme sonucunuz henüz kesinleşmedi. Birkaç dakika içinde bu sayfayı yenileyebilirsiniz; kesinleşmeden siparişiniz hazırlanmaz.")}
         </p>
 
-        <ul className="mx-auto mt-6 max-w-sm space-y-1 text-left text-sm">
+        <ul className="mx-auto mt-6 max-w-sm space-y-1 text-start text-sm">
           {order.items.map((i) => (
             <li key={i.id} className="flex justify-between gap-4">
-              <span>{i.quantity} × {i.productName}</span>
+              <span>{i.quantity} × {t(i.productName)}</span>
               <span>{i.unitPriceCents !== null ? formatPrice(i.unitPriceCents * i.quantity) : "—"}</span>
             </li>
           ))}
           {order.shippingCents > 0 && (
-            <li className="flex justify-between gap-4"><span>Kargo</span><span>{formatPrice(order.shippingCents)}</span></li>
+            <li className="flex justify-between gap-4"><span>{t("Kargo")}</span><span>{formatPrice(order.shippingCents)}</span></li>
           )}
           <li className="flex justify-between gap-4 border-t border-sand pt-2 font-semibold">
-            <span>Toplam</span><span>{formatPrice(order.totalCents)}</span>
+            <span>{t("Toplam")}</span><span>{formatPrice(order.totalCents)}</span>
           </li>
         </ul>
 
         <div className="mt-8 flex flex-col gap-3">
           {isCard && (failed || pending) && paymentsEnabled() && <RetryPaymentButton code={order.code} />}
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-whatsapp w-full">WhatsApp ile bize yazın</a>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-whatsapp w-full">{t("WhatsApp ile bize yazın")}</a>
           )}
-          <Link href="/urunler" className="btn-outline w-full">Alışverişe devam et</Link>
+          <Link href="/urunler" className="btn-outline w-full">{t("Alışverişe devam et")}</Link>
         </div>
       </div>
     </div>

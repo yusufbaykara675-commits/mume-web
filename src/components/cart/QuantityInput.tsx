@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+
 export function QuantityInput({
   value,
   max,
@@ -11,15 +13,16 @@ export function QuantityInput({
   onChange: (v: number) => void;
   small?: boolean;
 }) {
+  const t = useT();
   const size = small ? "h-8 w-8 text-sm" : "h-11 w-11";
   return (
-    <div className="inline-flex items-center rounded-full border border-beige bg-white" role="group" aria-label="Adet">
+    <div className="inline-flex items-center rounded-full border border-beige bg-white" role="group" aria-label={t("Adet")}>
       <button
         type="button"
         className={`${size} rounded-full text-espresso transition hover:bg-sand disabled:opacity-40`}
         onClick={() => onChange(value - 1)}
         disabled={value <= 1}
-        aria-label="Azalt"
+        aria-label={t("Azalt")}
       >
         −
       </button>
@@ -31,7 +34,7 @@ export function QuantityInput({
         className={`${size} rounded-full text-espresso transition hover:bg-sand disabled:opacity-40`}
         onClick={() => onChange(value + 1)}
         disabled={value >= max}
-        aria-label="Artır"
+        aria-label={t("Artır")}
       >
         +
       </button>

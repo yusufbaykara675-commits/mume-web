@@ -22,8 +22,8 @@
   --color-nar: #c8102e;
   --color-wine: #6a0a17;
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", var(--font-arabic), Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", var(--font-arabic), system-ui, sans-serif;
 
   --radius-card: 1.25rem;
   --shadow-soft: 0 10px 30px -12px rgb(42 13 29 / 0.18);
@@ -219,6 +219,8 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 .header-over-hero .hdr-logo { color: var(--color-ivory); }
 .header-over-hero .hdr-sub { color: var(--color-flame); }
 .header-over-hero .hdr-bar { text-shadow: 0 1px 12px rgb(0 0 0 / 0.25); }
+.header-over-hero .hdr-bar .lang-menu button { color: var(--color-espresso); text-shadow: none; }
+.header-over-hero .hdr-bar .lang-menu button:hover { color: var(--color-terracotta); background: var(--color-sand); }
 
 .btn-light {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition duration-200 bg-ivory text-espresso hover:bg-flame shadow-[0_12px_30px_-10px_rgb(0_0_0/0.45)];
@@ -282,7 +284,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
   color: var(--color-ink);
   min-height: 100vh;
 }
-.site-red :is(.card, .input, [class*="bg-ivory"], [class*="bg-white"], [class*="bg-cream"]:not(section), [role="dialog"], .surface-light) {
+.site-red :is(.card, .input, .btn-light, [class*="bg-ivory"], [class*="bg-white"], [class*="bg-cream"]:not(section), [role="dialog"], .surface-light) {
   --color-espresso: #2a0d1d;
   --color-ink: #3d1a2b;
   --color-terracotta: #b8142f;
@@ -298,3 +300,19 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 .site-red section[class*="bg-cream"] { background: rgb(0 0 0 / 0.16); }
 .site-red .card { background: rgb(255 248 246 / 0.96); }
 .site-red ::selection { background: var(--color-flame); color: #2a0d1d; }
+.rtl-flip { display: inline-block; }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+/* ------------------------------------------------------------------
+   Sağdan sola diller (Arapça)
+------------------------------------------------------------------ */
+.site-red { overflow-x: clip; }
+html.js[dir="rtl"] [data-reveal="left"] { transform: translate3d(48px, 0, 0); }
+html.js[dir="rtl"] [data-reveal="right"] { transform: translate3d(-48px, 0, 0); }
+html.js[dir="rtl"] [data-reveal].is-in { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
+}
+@keyframes marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+/* Latin harfli büyük harf aralığı Arapçada harfleri koparır */
+[dir="rtl"] :is(.eyebrow, .uppercase) { letter-spacing: 0 !important; }

@@ -8,15 +8,19 @@ import { reservationSchema, type ReservationInput } from "@/lib/validators";
 import { createReservation } from "@/actions/public";
 import { formatPrice } from "@/lib/format";
 import { Field, FormAlert, Honeypot, KvkkCheckbox, Spinner } from "./FormBits";
+import { useLocale, useT } from "@/i18n/client";
+import { intlLocale, type Locale } from "@/i18n/config";
 
 type SessionOption = { id: string; startsAt: string; seatsLeft: number; note: string | null };
 
-const fmtDay = (iso: string) =>
-  new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", weekday: "short", day: "numeric", month: "long" }).format(new Date(iso));
-const fmtTime = (iso: string) =>
-  new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const fmtDay = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "Europe/Istanbul", weekday: "short", day: "numeric", month: "long" }).format(new Date(iso));
+const fmtTime = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 export function ReservationForm({ sessions, priceCents }: { sessions: SessionOption[]; priceCents: number | null }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const firstOpen = sessions.find((s) => s.seatsLeft > 0);
@@ -53,7 +57,7 @@ export function ReservationForm({ sessions, priceCents }: { sessions: SessionOpt
   };
 
   if (!firstOpen) {
-    return <p className="mt-4 text-ink/70">Tüm tarihler doldu. Yeni tarihler için bizi takip edin veya bize yazın.</p>;
+    return <p className="mt-4 text-ink/70">{t("Tüm tarihler doldu. Yeni tarihler için bizi takip edin veya bize yazın.")}</p>;
   }
 
   return (
@@ -62,7 +66,7 @@ export function ReservationForm({ sessions, priceCents }: { sessions: SessionOpt
       <input type="hidden" {...register("startedAt", { valueAsNumber: true })} />
 
       <fieldset>
-        <legend className="label">Tarih seçin *</legend>
+        <legend className="label">{t("Tarih seçin *")}</legend>
         <div className="grid gap-2">
           {sessions.map((s) => {
             const full = s.seatsLeft <= 0;
@@ -79,28 +83,28 @@ export function ReservationForm({ sessions, priceCents }: { sessions: SessionOpt
                 />
                 <span className="flex items-center justify-between rounded-xl border border-beige bg-white px-4 py-3 transition peer-checked:border-espresso peer-checked:bg-cream peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
                   <span>
-                    <span className="block text-sm font-semibold capitalize">{fmtDay(s.startsAt)}</span>
+                    <span className="block text-sm font-semibold capitalize">{fmtDay(s.startsAt, locale)}</span>
                     <span className="block text-xs text-ink/60">
-                      Saat {fmtTime(s.startsAt)}
-                      {s.note ? ` · ${s.note}` : ""}
+                      {t("Saat")} {fmtTime(s.startsAt, locale)}
+                      {s.note ? ` · ${t(s.note)}` : ""}
                     </span>
                   </span>
                   <span className={`text-xs font-semibold ${full ? "text-terracotta" : s.seatsLeft <= 3 ? "text-terracotta" : "text-sage"}`}>
-                    {full ? "Dolu" : `${s.seatsLeft} yer`}
+                    {full ? t("Dolu") : t("{n} yer", { n: s.seatsLeft })}
                   </span>
                 </span>
               </label>
             );
           })}
         </div>
-        {errors.sessionId && <p className="field-error">{errors.sessionId.message}</p>}
+        {errors.sessionId && <p className="field-error">{t(errors.sessionId.message)}</p>}
       </fieldset>
 
       <Field label="Kişi sayısı *" htmlFor="participants" error={errors.participants}>
         <select id="participants" className="input" {...register("participants", { valueAsNumber: true })}>
           {Array.from({ length: maxSeats }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
-              {n} kişi
+              {t("{n} kişi", { n })}
             </option>
           ))}
         </select>
@@ -121,25 +125,25 @@ export function ReservationForm({ sessions, priceCents }: { sessions: SessionOpt
 
       {priceCents !== null && (
         <div className="flex justify-between rounded-xl bg-cream px-4 py-3 text-sm">
-          <span>Tahmini toplam ({participants} kişi)</span>
+          <span>{t("Tahmini toplam ({n} kişi)", { n: participants })}</span>
           <span className="font-semibold">{formatPrice(priceCents * participants)}</span>
         </div>
       )}
 
       <KvkkCheckbox register={register("kvkkConsent")} error={errors.kvkkConsent} purpose="workshop rezervasyonumun alınması ve benimle iletişime geçilmesi" />
 
-      {serverError && <FormAlert tone="error">{serverError}</FormAlert>}
+      {serverError && <FormAlert tone="error">{t(serverError)}</FormAlert>}
 
       <button type="submit" disabled={isSubmitting} className="btn-primary w-full text-base">
         {isSubmitting ? (
           <>
-            <Spinner /> Gönderiliyor…
+            <Spinner /> {t("Gönderiliyor…")}
           </>
         ) : (
-          "Rezervasyon Talebi Gönder"
+          t("Rezervasyon Talebi Gönder")
         )}
       </button>
-      <p className="text-center text-xs text-ink/55">Bu bir rezervasyon talebidir. Onay sonrası bilgilendirileceksiniz; şu an ödeme alınmaz.</p>
+      <p className="text-center text-xs text-ink/55">{t("Bu bir rezervasyon talebidir. Onay sonrası bilgilendirileceksiniz; şu an ödeme alınmaz.")}</p>
     </form>
   );
 }

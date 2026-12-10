@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { getSetting } from "@/lib/settings";
 import { KVKK_TEXT_VERSION } from "@/lib/site";
+import { getT } from "@/i18n/server";
+import { LegalNotice } from "@/components/site/LegalNotice";
 
-export const metadata: Metadata = {
-  title: "KVKK Aydınlatma Metni",
-  alternates: { canonical: "/kvkk" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("KVKK Aydınlatma Metni"), alternates: { canonical: "/kvkk" } };
+}
 
 /**
  * ŞABLON METİN — yayına almadan önce bir hukuk danışmanına kontrol ettirin.
@@ -13,12 +15,13 @@ export const metadata: Metadata = {
  * Metni değiştirdiğinizde src/lib/site.ts içindeki KVKK_TEXT_VERSION değerini güncelleyin.
  */
 export default async function KvkkPage() {
-  const b = await getSetting("business");
+  const [b, t] = await Promise.all([getSetting("business"), getT()]);
   return (
     <article className="container-page max-w-3xl py-12 md:py-16">
-      <h1 className="text-5xl">KVKK Aydınlatma Metni</h1>
-      <p className="mt-2 text-xs text-ink/50">Sürüm: {KVKK_TEXT_VERSION}</p>
-      <div className="prose-mume mt-8">
+      <h1 className="text-5xl">{t("KVKK Aydınlatma Metni")}</h1>
+      <p className="mt-2 text-xs text-ink/50">{t("Sürüm")}: {KVKK_TEXT_VERSION}</p>
+      <LegalNotice />
+      <div className="prose-mume mt-8" lang="tr" dir="ltr">
         <p>
           6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) uyarınca, veri sorumlusu sıfatıyla{" "}
           <strong>[İşletme sahibinin adı soyadı / şirket unvanı]</strong> (&quot;{b.name}&quot;) olarak, kişisel verilerinizi aşağıda açıklanan

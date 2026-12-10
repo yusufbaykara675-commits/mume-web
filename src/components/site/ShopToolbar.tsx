@@ -2,9 +2,17 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { t } from "@/i18n";
+import { useT } from "@/i18n/client";
+
+const SORT_OPTIONS: [string, string][] = [
+  ["yeni", "Öne çıkanlar"],
+  ["fiyat-artan", "Fiyat (artan)"],
+  ["fiyat-azalan", "Fiyat (azalan)"],
+  ["isim", "İsim (A-Z)"],
+];
 
 export function ShopToolbar({ initialQuery, sort, count }: { initialQuery: string; sort: string; count: number }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -29,23 +37,23 @@ export function ShopToolbar({ initialQuery, sort, count }: { initialQuery: strin
   return (
     <div className="flex flex-col gap-3 border-y border-sand py-4 sm:flex-row sm:items-center sm:justify-between">
       <label className="relative block w-full sm:max-w-xs">
-        <span className="sr-only">{t.shop.search}</span>
-        <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <span className="sr-only">{t("Mum ara…")}</span>
+        <svg className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink/40" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.shop.search} className="input rounded-full! pl-10" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Mum ara…")} className="input rounded-full! ps-10" />
       </label>
       <div className="flex items-center justify-between gap-4 sm:justify-end">
         <span className={`text-sm text-ink/60 transition ${pending ? "opacity-50" : ""}`} aria-live="polite">
-          {pending ? "Yükleniyor…" : t.shop.results(count)}
+          {pending ? t("Yükleniyor…") : t("{n} ürün", { n: count })}
         </span>
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-ink/60">{t.shop.sort}</span>
+          <span className="text-ink/60">{t("Sırala")}</span>
           <select value={sort} onChange={(e) => update("sirala", e.target.value === "yeni" ? "" : e.target.value)} className="rounded-full border border-beige bg-white px-4 py-2 text-sm">
-            {Object.entries(t.shop.sortOptions).map(([k, v]) => (
+            {SORT_OPTIONS.map(([k, v]) => (
               <option key={k} value={k}>
-                {v}
+                {t(v)}
               </option>
             ))}
           </select>

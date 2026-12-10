@@ -1,6 +1,9 @@
-export default function Loading() {
+import { getT } from "@/i18n/server";
+
+export default async function Loading() {
+  const t = await getT();
   return (
-    <div className="container-page py-16" aria-busy="true" aria-label="Yükleniyor">
+    <div className="container-page py-16" aria-busy="true" aria-label={t("Yükleniyor…")}>
       <div className="h-10 w-64 animate-pulse rounded-full bg-sand" />
       <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (

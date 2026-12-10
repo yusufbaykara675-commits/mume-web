@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { retryCardPayment } from "@/actions/public";
 import { Spinner } from "./FormBits";
+import { useT } from "@/i18n/client";
 
 export function RetryPaymentButton({ code }: { code: string }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -25,9 +27,9 @@ export function RetryPaymentButton({ code }: { code: string }) {
           setBusy(false);
         }}
       >
-        {busy ? <><Spinner /> Yönlendiriliyor…</> : "Kartla tekrar öde (iyzico)"}
+        {busy ? <><Spinner /> {t("Yönlendiriliyor…")}</> : t("Kartla tekrar öde (iyzico)")}
       </button>
-      {error && <p className="field-error mt-2" role="alert">{error}</p>}
+      {error && <p className="field-error mt-2" role="alert">{t(error)}</p>}
     </div>
   );
 }

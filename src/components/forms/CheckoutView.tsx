@@ -12,7 +12,7 @@ import { Field, FormAlert, Honeypot, KvkkCheckbox, Spinner } from "./FormBits";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validators";
 import { createOrder } from "@/actions/public";
 import { formatPrice } from "@/lib/format";
-import { t } from "@/i18n";
+import { useT } from "@/i18n/client";
 
 export function CheckoutView({
   hasWhatsapp,
@@ -25,6 +25,7 @@ export function CheckoutView({
   instagramUrl?: string;
   card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null; percent: number | null; freeFromQty: number | null };
 }) {
+  const t = useT();
   const cart = useCart();
   const [serverError, setServerError] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; whatsappUrl: string | null } | null>(null);
@@ -93,25 +94,25 @@ export function CheckoutView({
     return (
       <div className="card mx-auto max-w-xl p-8 text-center md:p-12">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-sage/20 text-2xl text-olive">✓</div>
-        <h2 className="text-3xl">Siparişiniz oluşturuldu</h2>
+        <h2 className="text-3xl">{t("Siparişiniz oluşturuldu")}</h2>
         <p className="mt-3 text-ink/75">
-          Sipariş numaranız: <strong className="tracking-wider text-espresso">{done.code}</strong>
+          {t("Sipariş numaranız:")} <strong className="tracking-wider text-espresso">{done.code}</strong>
         </p>
         {done.whatsappUrl ? (
           <>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">
-              Son adım: Sipariş özetiniz hazır. Aşağıdaki butona dokunarak WhatsApp üzerinden bize gönderin; kargo ve ödeme bilgisini oradan iletelim.
+              {t("Son adım: Sipariş özetiniz hazır. Aşağıdaki butona dokunarak WhatsApp üzerinden bize gönderin; kargo ve ödeme bilgisini oradan iletelim.")}
             </p>
             <a href={done.whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-6 w-full text-base">
-              WhatsApp ile Siparişi Gönder
+              {t("WhatsApp ile Siparişi Gönder")}
             </a>
           </>
         ) : (
-          <p className="mt-4 text-sm text-ink/70">Talebiniz bize ulaştı. En kısa sürede verdiğiniz telefon numarasından sizinle iletişime geçeceğiz.</p>
+          <p className="mt-4 text-sm text-ink/70">{t("Talebiniz bize ulaştı. En kısa sürede verdiğiniz telefon numarasından sizinle iletişime geçeceğiz.")}</p>
         )}
-        <p className="mt-5 text-xs text-ink/50">Ödeme bu aşamada alınmamıştır. Siparişiniz, sizinle teyitleştikten sonra hazırlanır.</p>
+        <p className="mt-5 text-xs text-ink/50">{t("Ödeme bu aşamada alınmamıştır. Siparişiniz, sizinle teyitleştikten sonra hazırlanır.")}</p>
         <Link href="/urunler" className="btn-outline mt-6">
-          Alışverişe devam et
+          {t("Alışverişe devam et")}
         </Link>
       </div>
     );
@@ -124,9 +125,9 @@ export function CheckoutView({
   if (cart.lines.length === 0) {
     return (
       <div className="card p-12 text-center">
-        <p className="font-serif text-2xl">{t.cart.empty}</p>
+        <p className="font-serif text-2xl">{t("Sepetiniz henüz boş.")}</p>
         <Link href="/urunler" className="btn-primary mt-6">
-          {t.cta.explore}
+          {t("Koleksiyonu Keşfet")}
         </Link>
       </div>
     );
@@ -136,27 +137,27 @@ export function CheckoutView({
     <div className="grid gap-10 lg:grid-cols-12">
       <section className="lg:col-span-5" aria-labelledby="sepet-urunler">
         <h2 id="sepet-urunler" className="mb-4 text-2xl">
-          Ürünler
+          {t("Ürünler")}
         </h2>
         <ul className="card divide-y divide-sand px-5">
           {cart.lines.map((l) => (
             <li key={l.key} className="flex gap-4 py-5">
               <div className="relative h-24 w-20 flex-none overflow-hidden rounded-xl bg-sand">
-                {l.image && <Image src={l.image} alt={l.name} fill sizes="80px" className="object-cover" />}
+                {l.image && <Image src={l.image} alt={t(l.name)} fill sizes="80px" className="object-cover" />}
               </div>
               <div className="flex flex-1 flex-col">
                 <Link href={`/urunler/${l.slug}`} className="font-serif text-lg leading-tight">
-                  {l.name}
+                  {t(l.name)}
                 </Link>
-                <p className="text-xs text-ink/60">{[l.color, l.fragrance].filter(Boolean).join(" · ")}</p>
+                <p className="text-xs text-ink/60">{[l.color, l.fragrance].filter(Boolean).map((v) => t(v)).join(" · ")}</p>
                 <div className="mt-auto flex items-center justify-between pt-2">
                   <QuantityInput small value={l.quantity} max={l.max} onChange={(q) => cart.setQuantity(l.key, q)} />
                   <span className="text-sm font-semibold">
-                    {l.unitPriceCents === null ? "Fiyat sorulacak" : formatPrice(l.unitPriceCents * l.quantity)}
+                    {l.unitPriceCents === null ? t("Fiyat sorulacak") : formatPrice(l.unitPriceCents * l.quantity)}
                   </span>
                 </div>
                 <button type="button" onClick={() => cart.remove(l.key)} className="mt-1 self-start text-xs text-ink/50 hover:underline">
-                  {t.cart.remove}
+                  {t("Kaldır")}
                 </button>
               </div>
             </li>
@@ -164,31 +165,31 @@ export function CheckoutView({
         </ul>
         <div className="mt-4 space-y-2 px-1 text-sm">
           <div className="flex justify-between">
-            <span>{t.cart.subtotal}</span>
+            <span>{t("Ara toplam")}</span>
             <span className="font-semibold">{formatPrice(cart.subtotalCents)}</span>
           </div>
-          {cart.hasUnpriced && <p className="text-xs text-ink/60">{t.cart.unpriced}</p>}
+          {cart.hasUnpriced && <p className="text-xs text-ink/60">{t("Fiyatı teyit edilecek ürünler WhatsApp'ta netleştirilir.")}</p>}
           <CashDiscountNote className="mt-3" />
           {byCard ? (
-            <p className="text-xs text-ink/60">Kartla ödemede ürünler ve kargo dahil tutarın tamamı tek seferde ödenir.</p>
+            <p className="text-xs text-ink/60">{t("Kartla ödemede ürünler ve kargo dahil tutarın tamamı tek seferde ödenir.")}</p>
           ) : (
-            <p className="text-xs text-ink/60">{t.cart.shippingNote} Son tutar sipariş teyidinde netleşir.</p>
+            <p className="text-xs text-ink/60">{t("Kargo ücretsizdir. Ödeme bilgisi WhatsApp üzerinden iletilir.")} {t("Son tutar sipariş teyidinde netleşir.")}</p>
           )}
         </div>
       </section>
 
       <section className="lg:col-span-7" aria-labelledby="teslimat">
         <h2 id="teslimat" className="mb-4 text-2xl">
-          Teslimat ve iletişim bilgileri
+          {t("Teslimat ve iletişim bilgileri")}
         </h2>
         {previewMode ? (
           <div className="card space-y-4 p-6 md:p-8">
             <FormAlert tone="error">
-              Site şu an önizleme modunda; online sipariş henüz kaydedilmiyor. Sepetinizdeki ürünler için Instagram&apos;dan bize yazabilirsiniz.
+              {t("Site şu an önizleme modunda; online sipariş henüz kaydedilmiyor. Sepetinizdeki ürünler için Instagram'dan bize yazabilirsiniz.")}
             </FormAlert>
             {instagramUrl && (
               <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">
-                Instagram&apos;dan Sipariş Ver
+                {t("Instagram'dan Sipariş Ver")}
               </a>
             )}
           </div>
@@ -210,7 +211,7 @@ export function CheckoutView({
           </Field>
 
           <fieldset>
-            <legend className="label">Teslimat şekli *</legend>
+            <legend className="label">{t("Teslimat şekli *")}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 { v: "KARGO", l: "Kargo ile gönderim", d: "Türkiye'nin her yerine · ücretsiz" },
@@ -219,8 +220,8 @@ export function CheckoutView({
                 <label key={o.v} className="cursor-pointer">
                   <input type="radio" value={o.v} className="peer sr-only" {...register("deliveryMethod")} />
                   <span className="block rounded-xl border border-beige p-4 transition peer-checked:border-espresso peer-checked:bg-cream peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
-                    <span className="block text-sm font-semibold">{o.l}</span>
-                    <span className="block text-xs text-ink/60">{o.d}</span>
+                    <span className="block text-sm font-semibold">{t(o.l)}</span>
+                    <span className="block text-xs text-ink/60">{t(o.d)}</span>
                   </span>
                 </label>
               ))}
@@ -246,7 +247,7 @@ export function CheckoutView({
 
           {card?.enabled ? (
             <fieldset>
-              <legend className="label">Ödeme şekli *</legend>
+              <legend className="label">{t("Ödeme şekli *")}</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   { v: "KART", l: "Kartla öde (tamamı)", d: cardOn ? "Kargo dahil tüm tutar · iyzico güvenli ödeme" : "Fiyatsız ürün varken kullanılamaz", off: !cardOn },
@@ -255,29 +256,29 @@ export function CheckoutView({
                   <label key={o.v} className={o.off ? "cursor-not-allowed opacity-50" : "cursor-pointer"}>
                     <input type="radio" value={o.v} disabled={o.off} className="peer sr-only" {...register("payWith")} />
                     <span className="block rounded-xl border border-beige p-4 transition peer-checked:border-espresso peer-checked:bg-cream peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
-                      <span className="block text-sm font-semibold">{o.l}</span>
-                      <span className="block text-xs text-ink/60">{o.d}</span>
+                      <span className="block text-sm font-semibold">{t(o.l)}</span>
+                      <span className="block text-xs text-ink/60">{t(o.d)}</span>
                     </span>
                   </label>
                 ))}
               </div>
               {byCard && (
                 <div className="mt-3 space-y-1 rounded-xl border border-sand p-4 text-sm">
-                  <div className="flex justify-between"><span>Ürünler</span><span>{formatPrice(cart.subtotalCents)}</span></div>
+                  <div className="flex justify-between"><span>{t("Ürünler")}</span><span>{formatPrice(cart.subtotalCents)}</span></div>
                   <div className="flex justify-between">
-                    <span>Kargo{card.percent != null && delivery === "KARGO" && shipping ? ` (%${card.percent})` : ""}</span>
-                    <span>{shipping === null ? "Belirlenmedi" : shipping === 0 ? (delivery === "ATOLYEDEN_TESLIM" ? "Yok (atölyeden teslim)" : "Ücretsiz") : formatPrice(shipping)}</span>
+                    <span>{t("Kargo")}{card.percent != null && delivery === "KARGO" && shipping ? ` (%${card.percent})` : ""}</span>
+                    <span>{shipping === null ? t("Belirlenmedi") : shipping === 0 ? (delivery === "ATOLYEDEN_TESLIM" ? t("Yok (atölyeden teslim)") : t("Ücretsiz")) : formatPrice(shipping)}</span>
                   </div>
                   <div className="flex justify-between border-t border-sand pt-1 font-semibold">
-                    <span>Ödenecek tutar</span><span>{shipping === null ? "—" : formatPrice(cart.subtotalCents + shipping)}</span>
+                    <span>{t("Ödenecek tutar")}</span><span>{shipping === null ? "—" : formatPrice(cart.subtotalCents + shipping)}</span>
                   </div>
                   {card.freeFromQty != null && delivery === "KARGO" && cart.count < card.freeFromQty && (
-                    <p className="pt-1 text-xs font-semibold text-terracotta">{card.freeFromQty}. ürünü ekleyin, kargo ücretsiz olsun!</p>
+                    <p className="pt-1 text-xs font-semibold text-terracotta">{t("{n}. ürünü ekleyin, kargo ücretsiz olsun!", { n: card.freeFromQty })}</p>
                   )}
                   {shipping === null && (
-                    <p className="pt-1 text-xs text-terracotta">Kargolu siparişlerde kartla ödeme henüz açık değil. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz.</p>
+                    <p className="pt-1 text-xs text-terracotta">{t("Kargolu siparişlerde kartla ödeme henüz açık değil. Atölyeden teslim seçebilir veya WhatsApp ile devam edebilirsiniz.")}</p>
                   )}
-                  {card.sandbox && <p className="pt-1 text-xs font-semibold text-terracotta">TEST MODU: Gerçek ödeme alınmaz, yalnızca iyzico test kartları çalışır.</p>}
+                  {card.sandbox && <p className="pt-1 text-xs font-semibold text-terracotta">{t("TEST MODU: Gerçek ödeme alınmaz, yalnızca iyzico test kartları çalışır.")}</p>}
                 </div>
               )}
             </fieldset>
@@ -291,24 +292,24 @@ export function CheckoutView({
               <label className="flex items-start gap-3 text-sm leading-relaxed text-ink/80">
                 <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-terracotta" {...register("contractsConsent")} />
                 <span>
-                  <Link href="/on-bilgilendirme-formu" target="_blank" className="font-medium text-terracotta underline underline-offset-2">Ön Bilgilendirme Formu</Link>
-                  &apos;nu ve{" "}
-                  <Link href="/mesafeli-satis-sozlesmesi" target="_blank" className="font-medium text-terracotta underline underline-offset-2">Mesafeli Satış Sözleşmesi</Link>
-                  &apos;ni okudum, kabul ediyorum.
+                  <Link href="/on-bilgilendirme-formu" target="_blank" className="font-medium text-terracotta underline underline-offset-2">{t("Ön Bilgilendirme Formu")}</Link>
+                  {t("'nu ve")}{" "}
+                  <Link href="/mesafeli-satis-sozlesmesi" target="_blank" className="font-medium text-terracotta underline underline-offset-2">{t("Mesafeli Satış Sözleşmesi")}</Link>
+                  {t("'ni okudum, kabul ediyorum.")}
                 </span>
               </label>
               {errors.contractsConsent?.message && (
-                <p className="field-error" role="alert">{errors.contractsConsent.message}</p>
+                <p className="field-error" role="alert">{t(errors.contractsConsent.message)}</p>
               )}
             </div>
             <KvkkCheckbox register={register("kvkkConsent")} error={errors.kvkkConsent} purpose="siparişimin alınması ve teslimatı" />
             <label className="flex items-start gap-3 text-sm text-ink/70">
               <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-terracotta" {...register("marketingConsent")} />
-              <span>Yeni ürün ve workshop duyurularının bana iletilmesine izin veriyorum. (İsteğe bağlı)</span>
+              <span>{t("Yeni ürün ve workshop duyurularının bana iletilmesine izin veriyorum. (İsteğe bağlı)")}</span>
             </label>
           </div>
 
-          {serverError && <FormAlert tone="error">{serverError}</FormAlert>}
+          {serverError && <FormAlert tone="error">{t(serverError)}</FormAlert>}
 
           <button
             type="submit"
@@ -317,20 +318,20 @@ export function CheckoutView({
           >
             {isSubmitting ? (
               <>
-                <Spinner /> {byCard ? "Ödeme sayfası açılıyor…" : "Gönderiliyor…"}
+                <Spinner /> {byCard ? t("Ödeme sayfası açılıyor…") : t("Gönderiliyor…")}
               </>
             ) : byCard ? (
-              "Güvenli Ödemeye Geç (iyzico)"
+              t("Güvenli Ödemeye Geç (iyzico)")
             ) : hasWhatsapp ? (
-              "Siparişi Oluştur ve WhatsApp'a Geç"
+              t("Siparişi Oluştur ve WhatsApp'a Geç")
             ) : (
-              "Sipariş Talebini Gönder"
+              t("Sipariş Talebini Gönder")
             )}
           </button>
           <p className="text-center text-xs text-ink/55">
             {byCard
-              ? "iyzico'nun güvenli ödeme sayfasına yönlendirileceksiniz. Kart bilgileriniz sitemizde görülmez ve saklanmaz."
-              : "Bu adımda ödeme alınmaz. Sipariş, WhatsApp üzerinden teyit edildikten sonra hazırlanır."}
+              ? t("iyzico'nun güvenli ödeme sayfasına yönlendirileceksiniz. Kart bilgileriniz sitemizde görülmez ve saklanmaz.")
+              : t("Bu adımda ödeme alınmaz. Sipariş, WhatsApp üzerinden teyit edildikten sonra hazırlanır.")}
           </p>
         </form>
         )}

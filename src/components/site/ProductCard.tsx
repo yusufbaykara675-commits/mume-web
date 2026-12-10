@@ -3,10 +3,12 @@ import Link from "next/link";
 import type { ProductCardData } from "@/lib/catalog";
 import { stockInfo } from "@/lib/stock";
 import { formatPrice } from "@/lib/format";
+import { getT } from "@/i18n/server";
 
-export function ProductCard({ product, priority }: { product: ProductCardData; priority?: boolean }) {
+export async function ProductCard({ product, priority }: { product: ProductCardData; priority?: boolean }) {
   const [first, second] = product.images;
-  const stock = stockInfo(product.stock);
+  const t = await getT();
+  const stock = stockInfo(product.stock, t);
   return (
     <Link href={`/urunler/${product.slug}`} className="group block">
       <div className="glow-card relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-sand shadow-[var(--shadow-soft)] transition duration-500 group-hover:shadow-[var(--shadow-lift)]">
@@ -30,11 +32,11 @@ export function ProductCard({ product, priority }: { product: ProductCardData; p
           />
         )}
         <span className="absolute inset-x-3 bottom-3 flex translate-y-3 items-center justify-between rounded-full bg-ivory/95 px-4 py-2.5 text-xs font-semibold text-espresso opacity-0 shadow-[var(--shadow-soft)] backdrop-blur transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-          İncele <span aria-hidden>→</span>
+          {t("İncele")} <span className="rtl-flip" aria-hidden>→</span>
         </span>
         {stock.tone !== "ok" && stock.tone !== "made" && (
           <span
-            className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold ${
+            className={`absolute start-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold ${
               stock.tone === "out" ? "bg-night/85 text-cream" : "bg-terracotta text-white"
             }`}
           >
@@ -47,9 +49,9 @@ export function ProductCard({ product, priority }: { product: ProductCardData; p
         <h3 className="mt-1 font-serif text-xl leading-snug text-espresso transition group-hover:text-terracotta">{product.name}</h3>
         <p className="mt-1 text-sm font-semibold text-ink">
           {product.compareAtCents && product.priceCents !== null && product.compareAtCents > product.priceCents && (
-            <span className="mr-2 font-normal text-ink/45 line-through">{formatPrice(product.compareAtCents)}</span>
+            <span className="me-2 font-normal text-ink/45 line-through">{formatPrice(product.compareAtCents)}</span>
           )}
-          {formatPrice(product.priceCents)}
+          {formatPrice(product.priceCents, t("Fiyat için yazın"))}
         </p>
       </div>
     </Link>
