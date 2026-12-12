@@ -4,13 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useCart } from "./CartProvider";
-import { formatPrice } from "@/lib/format";
 import { useT } from "@/i18n/client";
 import { QuantityInput } from "./QuantityInput";
 import { CashDiscountNote } from "./CashDiscountNote";
+import { useMoney } from "@/components/currency/CurrencyProvider";
+import { TryPaymentNote } from "@/components/currency/Price";
 
 export function CartDrawer() {
   const t = useT();
+  const { format: formatPrice } = useMoney();
   const { lines, drawerOpen, setDrawerOpen, subtotalCents, hasUnpriced, setQuantity, remove } = useCart();
 
   useEffect(() => {
@@ -82,6 +84,7 @@ export function CartDrawer() {
                 <span className="font-semibold">{formatPrice(subtotalCents)}</span>
               </div>
               {hasUnpriced && <p className="text-xs text-ink/60">{t("Fiyatı teyit edilecek ürünler WhatsApp'ta netleştirilir.")}</p>}
+              <TryPaymentNote />
               <CashDiscountNote />
               <p className="text-xs text-ink/60">{t("Kargo ücretsizdir. Ödeme bilgisi WhatsApp üzerinden iletilir.")}</p>
               <Link href="/sepet" onClick={() => setDrawerOpen(false)} className="btn-primary w-full">

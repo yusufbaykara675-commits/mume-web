@@ -6,7 +6,6 @@ import { prisma } from "@/lib/db";
 import { demoProducts, hasDatabase } from "@/lib/demo";
 import { localize, productCardInclude, type ProductCardData } from "@/lib/catalog";
 import { stockInfo } from "@/lib/stock";
-import { formatPrice } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
 import { toParagraphs } from "@/lib/text";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -18,6 +17,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { JsonLd } from "@/components/site/JsonLd";
 import { ProductInfo } from "@/components/site/InfoSections";
 import { getT } from "@/i18n/server";
+import { Price, TryPaymentNote } from "@/components/currency/Price";
 
 type Params = Promise<{ slug: string }>;
 
@@ -101,10 +101,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           <h1 className="text-4xl leading-tight md:text-5xl">{product.name}</h1>
           <p className="mt-4 text-2xl font-semibold text-espresso">
             {product.compareAtCents && product.priceCents !== null && product.compareAtCents > product.priceCents && (
-              <span className="me-3 text-lg font-normal text-ink/45 line-through">{formatPrice(product.compareAtCents)}</span>
+              <Price cents={product.compareAtCents} className="me-3 text-lg font-normal text-ink/45 line-through" />
             )}
-            {formatPrice(product.priceCents, t("Fiyat için yazın"))}
+            <Price cents={product.priceCents} emptyLabel={t("Fiyat için yazın")} showTry />
           </p>
+          <TryPaymentNote className="mt-1" />
           <p
             className={`mt-2 inline-flex items-center gap-2 text-sm ${
               stock.tone === "out" ? "text-terracotta" : stock.tone === "low" ? "text-terracotta" : "text-sage"

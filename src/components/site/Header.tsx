@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { CartButton } from "@/components/cart/CartButton";
 import { useT } from "@/i18n/client";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
 
 const links = [
   { href: "/urunler?kategori=tutsulukler", label: "Tütsülükler" },
@@ -87,6 +88,9 @@ export function Header({ announcement }: { announcement?: string }) {
               {t("Workshop'a Katıl")}
             </Link>
             <LanguageSwitcher />
+            <div className="hidden sm:block">
+              <CurrencySwitcher />
+            </div>
             <CartButton />
             <button
               className="rounded-full p-2.5 text-espresso hover:bg-sand lg:hidden"
@@ -122,6 +126,8 @@ export function Header({ announcement }: { announcement?: string }) {
             <div className="mt-5 border-t border-sand pt-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink/55">{t("Dil")}</p>
               <LanguageSwitcher variant="list" />
+              <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-ink/55">{t("Para birimi")}</p>
+              <CurrencySwitcher variant="list" />
             </div>
           </nav>
         </div>

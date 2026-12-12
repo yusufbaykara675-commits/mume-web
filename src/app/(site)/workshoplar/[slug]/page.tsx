@@ -6,13 +6,14 @@ import { prisma } from "@/lib/db";
 import { demoWorkshops, hasDatabase } from "@/lib/demo";
 import { localize, seatsTakenBySession, type WorkshopWithSeats } from "@/lib/catalog";
 import { getI18n, getT } from "@/i18n/server";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
 import { toParagraphs } from "@/lib/text";
 import { workshopEventsJsonLd } from "@/lib/seo";
 import { ReservationForm } from "@/components/forms/ReservationForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SITE_URL } from "@/lib/site";
+import { Price } from "@/components/currency/Price";
 
 type Params = Promise<{ slug: string }>;
 
@@ -72,7 +73,7 @@ export default async function WorkshopDetailPage({ params }: { params: Params })
             </div>
             <div className="rounded-2xl bg-cream p-4">
               <dt className="text-xs text-ink/55">{t("Kişi başı ücret")}</dt>
-              <dd className="mt-1 font-semibold">{formatPrice(w.priceCents, t("Ücret için yazın"))}</dd>
+              <dd className="mt-1 font-semibold"><Price cents={w.priceCents} emptyLabel={t("Ücret için yazın")} showTry /></dd>
             </div>
             <div className="col-span-2 rounded-2xl bg-cream p-4 sm:col-span-1">
               <dt className="text-xs text-ink/55">{t("Yer")}</dt>

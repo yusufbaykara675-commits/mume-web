@@ -5,8 +5,8 @@ import { useCart } from "./CartProvider";
 import { QuantityInput } from "./QuantityInput";
 import type { StockInfo } from "@/lib/stock";
 import { useT } from "@/i18n/client";
-import { formatPrice } from "@/lib/format";
 import { fragranceSurchargeCents, SCENT_SURCHARGE_CENTS, UNSCENTED } from "@/lib/fragrance";
+import { useMoney } from "@/components/currency/CurrencyProvider";
 
 type Props = {
   product: {
@@ -44,6 +44,7 @@ function OptionGroup({ label, options, value, onChange }: { label: string; optio
 
 export function AddToCart({ product, stock }: Props) {
   const t = useT();
+  const { format: formatPrice } = useMoney();
   const { add } = useCart();
   const [color, setColor] = useState(product.colors[0] ?? "");
   const [fragrance, setFragrance] = useState(product.fragrances[0] ?? "");

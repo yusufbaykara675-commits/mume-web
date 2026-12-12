@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 import { SESSION_COOKIE, getSecretKey } from "@/lib/session-config";
 import { LOCALE_COOKIE, LOCALE_HEADER, isLocale, localeForCountry, type Locale } from "@/i18n/config";
+import { CURRENCY_COOKIE, CURRENCY_HEADER, currencyForCountry, isCurrency, type Currency } from "@/lib/currency";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -36,6 +37,15 @@ function resolveLocale(req: NextRequest): { locale: Locale; remember: boolean } 
   return { locale: localeForCountry(req.headers.get("x-vercel-ip-country")), remember: false };
 }
 
+/** Para birimi: ?cur=USD bağlantısı → ziyaretçinin seçtiği → IP'nin ülkesi → TL. */
+function resolveCurrency(req: NextRequest): { currency: Currency; remember: boolean } {
+  const q = req.nextUrl.searchParams.get("cur")?.toUpperCase();
+  if (isCurrency(q)) return { currency: q, remember: true };
+  const saved = req.cookies.get(CURRENCY_COOKIE)?.value;
+  if (isCurrency(saved)) return { currency: saved, remember: false };
+  return { currency: currencyForCountry(req.headers.get("x-vercel-ip-country")), remember: false };
+}
+
 export async function middleware(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/yonetim")) {
     const redirect = await adminGuard(req);
@@ -45,8 +55,11 @@ export async function middleware(req: NextRequest) {
   const { locale, remember } = resolveLocale(req);
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(LOCALE_HEADER, locale);
+  const cur = resolveCurrency(req);
+  requestHeaders.set(CURRENCY_HEADER, cur.currency);
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   if (remember) res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: YEAR, sameSite: "lax" });
+  if (cur.remember) res.cookies.set(CURRENCY_COOKIE, cur.currency, { path: "/", maxAge: YEAR, sameSite: "lax" });
   return res;
 }
 

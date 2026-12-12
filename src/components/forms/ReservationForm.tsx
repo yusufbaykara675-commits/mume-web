@@ -6,10 +6,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { reservationSchema, type ReservationInput } from "@/lib/validators";
 import { createReservation } from "@/actions/public";
-import { formatPrice } from "@/lib/format";
 import { Field, FormAlert, Honeypot, KvkkCheckbox, Spinner } from "./FormBits";
 import { useLocale, useT } from "@/i18n/client";
 import { intlLocale, type Locale } from "@/i18n/config";
+import { useMoney } from "@/components/currency/CurrencyProvider";
 
 type SessionOption = { id: string; startsAt: string; seatsLeft: number; note: string | null };
 
@@ -20,6 +20,7 @@ const fmtTime = (iso: string, locale: Locale) =>
 
 export function ReservationForm({ sessions, priceCents }: { sessions: SessionOption[]; priceCents: number | null }) {
   const t = useT();
+  const { format: formatPrice } = useMoney();
   const locale = useLocale();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);

@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProductCardData } from "@/lib/catalog";
 import { stockInfo } from "@/lib/stock";
-import { formatPrice } from "@/lib/format";
 import { getT } from "@/i18n/server";
+import { Price } from "@/components/currency/Price";
 
 export async function ProductCard({ product, priority }: { product: ProductCardData; priority?: boolean }) {
   const [first, second] = product.images;
@@ -49,9 +49,9 @@ export async function ProductCard({ product, priority }: { product: ProductCardD
         <h3 className="mt-1 font-serif text-xl leading-snug text-espresso transition group-hover:text-terracotta">{product.name}</h3>
         <p className="mt-1 text-sm font-semibold text-ink">
           {product.compareAtCents && product.priceCents !== null && product.compareAtCents > product.priceCents && (
-            <span className="me-2 font-normal text-ink/45 line-through">{formatPrice(product.compareAtCents)}</span>
+            <Price cents={product.compareAtCents} className="me-2 font-normal text-ink/45 line-through" />
           )}
-          {formatPrice(product.priceCents, t("Fiyat için yazın"))}
+          <Price cents={product.priceCents} emptyLabel={t("Fiyat için yazın")} />
         </p>
       </div>
     </Link>

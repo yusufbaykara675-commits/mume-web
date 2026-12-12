@@ -544,6 +544,21 @@ const messages: Record<string, string> = {
   "Şehir bilgisini girin.": "Укажите город.",
   "Şelale Değirmen Geri Akış Tütsülük": "Подставка для стелющегося дыма «Водяная мельница»",
   "Şömine Tütsülük": "Подставка для благовоний «Камин»",
+  // Para birimi
+  "Para birimi": "Валюта",
+  "Güncel kura göre yaklaşık tutar": "Примерная сумма по текущему курсу",
+  "{currency} fiyatları güncel kura göre yaklaşıktır. Ödeme Türk lirası (TL) ile alınır; bankanız kendi kuruyla çevirir.": "Цены в {currency} указаны примерно, по текущему курсу. Оплата принимается в турецких лирах (TRY); ваш банк конвертирует её по своему курсу.",
+  "Yaklaşık {amount}. Kartınızdan TL olarak çekilir.": "Около {amount}. С карты списывается сумма в турецких лирах.",
+  "Türk lirası": "Турецкая лира",
+  "ABD doları": "Доллар США",
+  "Euro": "Евро",
+  "İngiliz sterlini": "Британский фунт",
+  "İsviçre frangı": "Швейцарский франк",
+  "Rus rublesi": "Российский рубль",
+  "Suudi riyali": "Саудовский риял",
+  "BAE dirhemi": "Дирхам ОАЭ",
+  "Katar riyali": "Катарский риал",
+  "Kuveyt dinarı": "Кувейтский динар",
 };
 
 export default messages;

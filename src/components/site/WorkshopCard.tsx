@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { WorkshopWithSeats } from "@/lib/catalog";
-import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDuration } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
+import { Price } from "@/components/currency/Price";
 
 export async function WorkshopCard({ workshop }: { workshop: WorkshopWithSeats }) {
   const { locale, t } = await getI18n();
@@ -29,7 +30,7 @@ export async function WorkshopCard({ workshop }: { workshop: WorkshopWithSeats }
           </div>
           <div>
             <dt className="text-ink/55">{t("Kişi başı")}</dt>
-            <dd className="font-semibold">{formatPrice(workshop.priceCents, t("Ücret için yazın"))}</dd>
+            <dd className="font-semibold"><Price cents={workshop.priceCents} emptyLabel={t("Ücret için yazın")} /></dd>
           </div>
           <div className="col-span-2">
             <dt className="text-ink/55">{t("Sıradaki tarih")}</dt>

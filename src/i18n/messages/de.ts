@@ -544,6 +544,21 @@ const messages: Record<string, string> = {
   "Şehir bilgisini girin.": "Bitte geben Sie Ihre Stadt ein.",
   "Şelale Değirmen Geri Akış Tütsülük": "Rückfluss-Räucherhalter „Wassermühle“",
   "Şömine Tütsülük": "Kamin-Räucherhalter",
+  // Para birimi
+  "Para birimi": "Währung",
+  "Güncel kura göre yaklaşık tutar": "Ungefährer Betrag zum aktuellen Wechselkurs",
+  "{currency} fiyatları güncel kura göre yaklaşıktır. Ödeme Türk lirası (TL) ile alınır; bankanız kendi kuruyla çevirir.": "{currency}-Preise sind ungefähre Angaben zum aktuellen Wechselkurs. Die Zahlung erfolgt in Türkischer Lira (TRY); Ihre Bank rechnet zu ihrem eigenen Kurs um.",
+  "Yaklaşık {amount}. Kartınızdan TL olarak çekilir.": "Ca. {amount}. Ihre Karte wird in Türkischer Lira belastet.",
+  "Türk lirası": "Türkische Lira",
+  "ABD doları": "US-Dollar",
+  "Euro": "Euro",
+  "İngiliz sterlini": "Britisches Pfund",
+  "İsviçre frangı": "Schweizer Franken",
+  "Rus rublesi": "Russischer Rubel",
+  "Suudi riyali": "Saudi-Riyal",
+  "BAE dirhemi": "VAE-Dirham",
+  "Katar riyali": "Katar-Riyal",
+  "Kuveyt dinarı": "Kuwait-Dinar",
 };
 
 export default messages;

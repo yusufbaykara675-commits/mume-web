@@ -13,6 +13,8 @@ import { checkoutSchema, type CheckoutInput } from "@/lib/validators";
 import { createOrder } from "@/actions/public";
 import { formatPrice } from "@/lib/format";
 import { useT } from "@/i18n/client";
+import { useMoney } from "@/components/currency/CurrencyProvider";
+import { TryPaymentNote } from "@/components/currency/Price";
 
 export function CheckoutView({
   hasWhatsapp,
@@ -26,6 +28,7 @@ export function CheckoutView({
   card?: { enabled: boolean; sandbox: boolean; feeCents: number | null; freeOverCents: number | null; percent: number | null; freeFromQty: number | null };
 }) {
   const t = useT();
+  const money = useMoney();
   const cart = useCart();
   const [serverError, setServerError] = useState<string | null>(null);
   const [done, setDone] = useState<{ code: string; whatsappUrl: string | null } | null>(null);
@@ -153,7 +156,7 @@ export function CheckoutView({
                 <div className="mt-auto flex items-center justify-between pt-2">
                   <QuantityInput small value={l.quantity} max={l.max} onChange={(q) => cart.setQuantity(l.key, q)} />
                   <span className="text-sm font-semibold">
-                    {l.unitPriceCents === null ? t("Fiyat sorulacak") : formatPrice(l.unitPriceCents * l.quantity)}
+                    {l.unitPriceCents === null ? t("Fiyat sorulacak") : money.format(l.unitPriceCents * l.quantity)}
                   </span>
                 </div>
                 <button type="button" onClick={() => cart.remove(l.key)} className="mt-1 self-start text-xs text-ink/50 hover:underline">
@@ -166,9 +169,10 @@ export function CheckoutView({
         <div className="mt-4 space-y-2 px-1 text-sm">
           <div className="flex justify-between">
             <span>{t("Ara toplam")}</span>
-            <span className="font-semibold">{formatPrice(cart.subtotalCents)}</span>
+            <span className="font-semibold">{money.format(cart.subtotalCents)}</span>
           </div>
           {cart.hasUnpriced && <p className="text-xs text-ink/60">{t("Fiyatı teyit edilecek ürünler WhatsApp'ta netleştirilir.")}</p>}
+          <TryPaymentNote />
           <CashDiscountNote className="mt-3" />
           {byCard ? (
             <p className="text-xs text-ink/60">{t("Kartla ödemede ürünler ve kargo dahil tutarın tamamı tek seferde ödenir.")}</p>
@@ -272,6 +276,11 @@ export function CheckoutView({
                   <div className="flex justify-between border-t border-sand pt-1 font-semibold">
                     <span>{t("Ödenecek tutar")}</span><span>{shipping === null ? "—" : formatPrice(cart.subtotalCents + shipping)}</span>
                   </div>
+                  {money.foreign && shipping !== null && (
+                    <p className="text-end text-xs text-ink/60">
+                      {t("Yaklaşık {amount}. Kartınızdan TL olarak çekilir.", { amount: money.format(cart.subtotalCents + shipping) })}
+                    </p>
+                  )}
                   {card.freeFromQty != null && delivery === "KARGO" && cart.count < card.freeFromQty && (
                     <p className="pt-1 text-xs font-semibold text-terracotta">{t("{n}. ürünü ekleyin, kargo ücretsiz olsun!", { n: card.freeFromQty })}</p>
                   )}
