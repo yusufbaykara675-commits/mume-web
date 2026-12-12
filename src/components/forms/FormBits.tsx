@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
+import { useT } from "@/i18n/client";
 
 export function Field({
   label,
@@ -16,16 +17,17 @@ export function Field({
   children: React.ReactNode;
   htmlFor: string;
 }) {
+  const t = useT();
   return (
     <div>
       <label htmlFor={htmlFor} className="label">
-        {label}
+        {t(label)}
       </label>
       {children}
-      {hint && !error?.message && <p className="mt-1 text-xs text-ink/55">{hint}</p>}
+      {hint && !error?.message && <p className="mt-1 text-xs text-ink/55">{t(hint)}</p>}
       {error?.message && (
         <p id={`${htmlFor}-hata`} className="field-error" role="alert">
-          {error.message}
+          {t(error.message)}
         </p>
       )}
     </div>
@@ -35,7 +37,7 @@ export function Field({
 /** Bal küpü alanı: insanlar görmez, botlar doldurur. */
 export function Honeypot({ register }: { register: UseFormRegisterReturn }) {
   return (
-    <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+    <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
       <label>
         Web siteniz
         <input type="text" tabIndex={-1} autoComplete="off" {...register} />
@@ -45,21 +47,23 @@ export function Honeypot({ register }: { register: UseFormRegisterReturn }) {
 }
 
 export function KvkkCheckbox({ register, error, purpose }: { register: UseFormRegisterReturn; error?: FieldError; purpose: string }) {
+  const t = useT();
+  const vars = { purpose: t(purpose) };
   return (
     <div>
       <label className="flex items-start gap-3 text-sm leading-relaxed text-ink/80">
         <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-terracotta" {...register} />
         <span>
-          Kişisel verilerimin {purpose} amacıyla işlenmesine ilişkin{" "}
+          {t("Kişisel verilerimin {purpose} amacıyla işlenmesine ilişkin", vars)}{" "}
           <Link href="/kvkk" target="_blank" className="font-medium text-terracotta underline underline-offset-2">
-            KVKK Aydınlatma Metni
+            {t("KVKK Aydınlatma Metni")}
           </Link>
-          &apos;ni okudum ve anladım.
+          {t("'ni okudum ve anladım.", vars)}
         </span>
       </label>
       {error?.message && (
         <p className="field-error" role="alert">
-          {error.message}
+          {t(error.message)}
         </p>
       )}
     </div>

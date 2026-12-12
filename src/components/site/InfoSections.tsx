@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 
 /** Ana sayfa altındaki güven şeridi — yalnızca doğrulanabilir, genel bilgiler. */
 const TRUST = [
@@ -26,20 +27,21 @@ const TRUST = [
   },
 ];
 
-export function TrustBar() {
+export async function TrustBar() {
+  const t = await getT();
   return (
-    <section aria-label="Neden MuMê" className="border-y border-sand bg-ivory">
+    <section aria-label={t("Neden MuMê")} className="border-y border-sand bg-ivory">
       <ul data-stagger="90" className="container-page grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
-        {TRUST.map((t) => (
-          <li key={t.title} className="flex items-start gap-3">
+        {TRUST.map((x) => (
+          <li key={x.title} className="flex items-start gap-3">
             <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-cream text-terracotta">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                {t.icon}
+                {x.icon}
               </svg>
             </span>
             <span>
-              <span className="block text-sm font-semibold text-espresso">{t.title}</span>
-              <span className="block text-xs leading-relaxed text-ink/65">{t.text}</span>
+              <span className="block text-sm font-semibold text-espresso">{t(x.title)}</span>
+              <span className="block text-xs leading-relaxed text-ink/65">{t(x.text)}</span>
             </span>
           </li>
         ))}
@@ -55,29 +57,30 @@ const STEPS = [
   { n: "04", title: "Özenle hazırlayalım", text: "Mumunuz atölyemizde hazırlanır, paketlenir ve size ulaştırılır." },
 ];
 
-export function HowToOrder() {
+export async function HowToOrder() {
+  const t = await getT();
   return (
     <section className="bg-cream/60 py-20 md:py-24">
       <div className="container-page">
         <div data-reveal="up" className="mb-12 max-w-2xl">
-          <p className="eyebrow mb-3">Nasıl sipariş verilir?</p>
-          <h2 className="text-4xl leading-[1.05] md:text-5xl">Dört adımda, sıcacık bir hediye</h2>
+          <p className="eyebrow mb-3">{t("Nasıl sipariş verilir?")}</p>
+          <h2 className="text-4xl leading-[1.05] md:text-5xl">{t("Dört adımda, sıcacık bir hediye")}</h2>
         </div>
         <ol data-stagger="110" className="grid gap-5 md:grid-cols-4">
           {STEPS.map((s) => (
             <li key={s.n} className="relative rounded-[var(--radius-card)] bg-ivory p-7 shadow-[var(--shadow-soft)]">
               <span className="font-serif text-5xl italic text-terracotta/80">{s.n}</span>
-              <p className="mt-3 font-serif text-2xl text-espresso">{s.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink/70">{s.text}</p>
+              <p className="mt-3 font-serif text-2xl text-espresso">{t(s.title)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/70">{t(s.text)}</p>
             </li>
           ))}
         </ol>
         <div data-reveal="up" className="mt-10 flex flex-col gap-3 sm:flex-row">
           <Link href="/urunler" className="btn-primary">
-            Koleksiyonu Keşfet
+            {t("Koleksiyonu Keşfet")}
           </Link>
           <Link href="/iletisim" className="btn-outline">
-            Bir sorunuz mu var?
+            {t("Bir sorunuz mu var?")}
           </Link>
         </div>
       </div>
@@ -108,28 +111,29 @@ const FAQ = [
   },
 ];
 
-export function FaqSection() {
+export async function FaqSection() {
+  const t = await getT();
   return (
     <section className="container-page py-20 md:py-28">
       <div className="grid gap-12 lg:grid-cols-12">
         <div data-reveal="left" className="lg:col-span-4">
-          <p className="eyebrow mb-3">Sıkça sorulanlar</p>
-          <h2 className="text-4xl leading-[1.05] md:text-5xl">Aklınıza takılanlar</h2>
-          <p className="mt-4 text-ink/70">Burada yanıtını bulamadığınız her şey için bize yazabilirsiniz.</p>
+          <p className="eyebrow mb-3">{t("Sıkça sorulanlar")}</p>
+          <h2 className="text-4xl leading-[1.05] md:text-5xl">{t("Aklınıza takılanlar")}</h2>
+          <p className="mt-4 text-ink/70">{t("Burada yanıtını bulamadığınız her şey için bize yazabilirsiniz.")}</p>
           <Link href="/iletisim" className="btn-outline mt-6">
-            İletişime geçin
+            {t("İletişime geçin")}
           </Link>
         </div>
         <div data-stagger="80" className="divide-y divide-sand border-y border-sand lg:col-span-8">
           {FAQ.map((f) => (
             <details key={f.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-serif text-xl text-espresso marker:hidden [&::-webkit-details-marker]:hidden md:text-2xl">
-                {f.q}
+                {t(f.q)}
                 <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-beige text-lg transition group-open:rotate-45 group-open:bg-night group-open:text-ivory" aria-hidden>
                   +
                 </span>
               </summary>
-              <p className="mt-3 max-w-2xl leading-relaxed text-ink/75">{f.a}</p>
+              <p className="mt-3 max-w-2xl leading-relaxed text-ink/75">{t(f.a)}</p>
             </details>
           ))}
         </div>
@@ -139,7 +143,8 @@ export function FaqSection() {
 }
 
 /** Ürün sayfasındaki açılır bilgi kutuları */
-export function ProductInfo() {
+export async function ProductInfo() {
+  const t = await getT();
   const items = [
     {
       t: "Teslimat",
@@ -159,12 +164,12 @@ export function ProductInfo() {
       {items.map((i) => (
         <details key={i.t} className="group py-4">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-espresso marker:hidden [&::-webkit-details-marker]:hidden">
-            {i.t}
+            {t(i.t)}
             <span className="text-lg transition group-open:rotate-45" aria-hidden>
               +
             </span>
           </summary>
-          <p className="mt-2 text-sm leading-relaxed text-ink/75">{i.d}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/75">{t(i.d)}</p>
         </details>
       ))}
     </div>

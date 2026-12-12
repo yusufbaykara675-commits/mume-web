@@ -4,9 +4,8 @@ import { effectiveFragrances } from "@/lib/fragrance";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { demoProducts, hasDatabase } from "@/lib/demo";
-import { productCardInclude, type ProductCardData } from "@/lib/catalog";
+import { localize, productCardInclude, type ProductCardData } from "@/lib/catalog";
 import { stockInfo } from "@/lib/stock";
-import { formatPrice } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
 import { toParagraphs } from "@/lib/text";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -17,7 +16,8 @@ import { AddToCart } from "@/components/cart/AddToCart";
 import { ProductCard } from "@/components/site/ProductCard";
 import { JsonLd } from "@/components/site/JsonLd";
 import { ProductInfo } from "@/components/site/InfoSections";
-import { t } from "@/i18n";
+import { getT } from "@/i18n/server";
+import { Price, TryPaymentNote } from "@/components/currency/Price";
 
 type Params = Promise<{ slug: string }>;
 
@@ -31,8 +31,9 @@ async function getProduct(slug: string) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getProduct(slug);
-  if (!p) return { title: "Ürün bulunamadı" };
+  const [raw, t] = await Promise.all([getProduct(slug), getT()]);
+  if (!raw) return { title: t("Ürün bulunamadı") };
+  const p = localize(raw, t);
   const description = (p.shortDescription || p.description).slice(0, 160);
   return {
     title: p.name,
@@ -49,8 +50,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
-  if (!product) notFound();
+  const raw = await getProduct(slug);
+  if (!raw) notFound();
+  const t = await getT();
+  // Sepete ve siparişe Türkçe (asıl) değerler gider; ekranda çevirileri gösterilir.
+  const product = localize(raw, t);
 
   const [business, related] = await Promise.all([
     getSetting("business"),
@@ -60,25 +64,26 @@ export default async function ProductPage({ params }: { params: Params }) {
           include: productCardInclude,
           take: 4,
           orderBy: { isFeatured: "desc" },
-        })
+        }).then((rows) => rows.map((p) => localize(p, t)))
       : Promise.resolve<ProductCardData[]>(
           demoProducts
             .filter((p) => p.id !== product.id)
             .sort((a, b) => Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId))
-            .slice(0, 4),
+            .slice(0, 4)
+            .map((p) => localize(p, t)),
         ),
   ]);
-  const stock = stockInfo(product.stock);
+  const stock = stockInfo(product.stock, t);
   const productUrl = `${SITE_URL}/urunler/${product.slug}`;
-  const ask = whatsappLink(business.whatsapp, `Merhaba MuMê, "${product.name}" hakkında bilgi almak istiyorum.\n${productUrl}`);
+  const ask = whatsappLink(business.whatsapp, `Merhaba MuMê, "${raw.name}" hakkında bilgi almak istiyorum.\n${productUrl}`);
   const images = product.images.length ? product.images : [{ id: "ph", url: "/art/cicek-bahcesi.svg", alt: product.name, sortOrder: 0, productId: product.id }];
 
   return (
     <div className="container-page py-8 md:py-14">
-      <nav aria-label="Sayfa konumu" className="mb-6 text-xs text-ink/60">
+      <nav aria-label={t("Sayfa konumu")} className="mb-6 text-xs text-ink/60">
         <ol className="flex flex-wrap gap-1.5">
-          <li><Link href="/" className="hover:text-terracotta">Ana Sayfa</Link> /</li>
-          <li><Link href="/urunler" className="hover:text-terracotta">Koleksiyon</Link> /</li>
+          <li><Link href="/" className="hover:text-terracotta">{t("Ana Sayfa")}</Link> /</li>
+          <li><Link href="/urunler" className="hover:text-terracotta">{t("Koleksiyon")}</Link> /</li>
           {product.category && (
             <li><Link href={`/urunler?kategori=${product.category.slug}`} className="hover:text-terracotta">{product.category.name}</Link> /</li>
           )}
@@ -96,10 +101,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           <h1 className="text-4xl leading-tight md:text-5xl">{product.name}</h1>
           <p className="mt-4 text-2xl font-semibold text-espresso">
             {product.compareAtCents && product.priceCents !== null && product.compareAtCents > product.priceCents && (
-              <span className="mr-3 text-lg font-normal text-ink/45 line-through">{formatPrice(product.compareAtCents)}</span>
+              <Price cents={product.compareAtCents} className="me-3 text-lg font-normal text-ink/45 line-through" />
             )}
-            {formatPrice(product.priceCents)}
+            <Price cents={product.priceCents} emptyLabel={t("Fiyat için yazın")} showTry />
           </p>
+          <TryPaymentNote className="mt-1" />
           <p
             className={`mt-2 inline-flex items-center gap-2 text-sm ${
               stock.tone === "out" ? "text-terracotta" : stock.tone === "low" ? "text-terracotta" : "text-sage"
@@ -115,25 +121,25 @@ export default async function ProductPage({ params }: { params: Params }) {
               product={{
                 id: product.id,
                 slug: product.slug,
-                name: product.name,
+                name: raw.name,
                 image: images[0]?.url ?? null,
                 priceCents: product.priceCents,
-                colors: product.colors,
-                fragrances: effectiveFragrances(product.fragrances, product.category?.slug),
+                colors: raw.colors,
+                fragrances: effectiveFragrances(raw.fragrances, product.category?.slug),
               }}
               stock={stock}
             />
             {ask && (
               <a href={ask} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-3 w-full">
-                {t.cta.orderWhatsapp}
+                {t("WhatsApp ile Sor")}
               </a>
             )}
-            <p className="mt-4 text-xs leading-relaxed text-ink/60">{t.shop.customNote}</p>
+            <p className="mt-4 text-xs leading-relaxed text-ink/60">{t("Kişiye özel isim, tarih veya not eklemek isterseniz sipariş notuna yazabilirsiniz.")}</p>
             <ProductInfo />
           </div>
 
           <div className="prose-mume mt-10 border-t border-sand pt-8">
-            <h2 className="mt-0! text-2xl">Ürün hakkında</h2>
+            <h2 className="mt-0! text-2xl">{t("Ürün hakkında")}</h2>
             {toParagraphs(product.description).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -143,7 +149,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="mb-8 text-3xl md:text-4xl">{t.shop.related}</h2>
+          <h2 className="mb-8 text-3xl md:text-4xl">{t("Bunları da sevebilirsiniz")}</h2>
           <div data-stagger="90" className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />

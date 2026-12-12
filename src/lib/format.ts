@@ -1,4 +1,5 @@
 import { TIME_ZONE } from "./site";
+import { intlLocale, type Locale } from "@/i18n/config";
 
 const tryFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -29,8 +30,8 @@ export function centsToInput(cents: number | null | undefined): string {
   return (cents / 100).toFixed(2).replace(".", ",");
 }
 
-export function formatDateTime(date: Date | string): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function formatDateTime(date: Date | string, locale: Locale = "tr"): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
     timeZone: TIME_ZONE,
     day: "numeric",
     month: "long",
@@ -41,8 +42,8 @@ export function formatDateTime(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export function formatDate(date: Date | string): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function formatDate(date: Date | string, locale: Locale = "tr"): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
     timeZone: TIME_ZONE,
     day: "numeric",
     month: "long",
@@ -50,8 +51,8 @@ export function formatDate(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export function formatShortDateTime(date: Date | string): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function formatShortDateTime(date: Date | string, locale: Locale = "tr"): string {
+  return new Intl.DateTimeFormat(intlLocale[locale], {
     timeZone: TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
@@ -61,12 +62,21 @@ export function formatShortDateTime(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export function formatDuration(minutes: number): string {
+const DURATION_UNITS: Record<Locale, [string, string]> = {
+  tr: ["saat", "dakika"],
+  en: ["h", "min"],
+  de: ["Std.", "Min."],
+  ru: ["ч", "мин"],
+  ar: ["ساعة", "دقيقة"],
+};
+
+export function formatDuration(minutes: number, locale: Locale = "tr"): string {
+  const [hu, mu] = DURATION_UNITS[locale];
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h && m) return `${h} saat ${m} dakika`;
-  if (h) return `${h} saat`;
-  return `${m} dakika`;
+  if (h && m) return `${h} ${hu} ${m} ${mu}`;
+  if (h) return `${h} ${hu}`;
+  return `${m} ${mu}`;
 }
 
 /**

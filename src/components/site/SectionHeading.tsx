@@ -23,7 +23,7 @@ export function SectionHeading({
       {action && (
         <Link href={action.href} className="group inline-flex items-center gap-2 text-sm font-semibold text-espresso">
           <span className="border-b border-espresso/30 pb-0.5 transition group-hover:border-terracotta group-hover:text-terracotta">{action.label}</span>
-          <span aria-hidden className="transition group-hover:translate-x-1">→</span>
+          <span aria-hidden className="rtl-flip transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1">→</span>
         </Link>
       )}
     </div>

@@ -7,13 +7,19 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { ScrollEffects } from "@/components/site/ScrollEffects";
 import { getSettings } from "@/lib/settings";
 import { localBusinessJsonLd } from "@/lib/seo";
+import { getMoneySettings } from "@/lib/currency-server";
+import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 
 // İçerik yönetim panelinden değiştiği için sayfalar her istekte güncel veriyle üretilir.
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { business, hours, home, legal } = await getSettings(["business", "hours", "home", "legal"]);
+  const [{ business, hours, home, legal }, money] = await Promise.all([
+    getSettings(["business", "hours", "home", "legal"]),
+    getMoneySettings(),
+  ]);
   return (
+    <CurrencyProvider {...money}>
     <CartProvider>
       <div className="site-red">
       <ScrollEffects />
@@ -25,5 +31,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <JsonLd data={localBusinessJsonLd(business, hours)} />
       </div>
     </CartProvider>
+    </CurrencyProvider>
   );
 }

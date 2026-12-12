@@ -4,14 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { demoWorkshops, hasDatabase } from "@/lib/demo";
-import { seatsTakenBySession, type WorkshopWithSeats } from "@/lib/catalog";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { localize, seatsTakenBySession, type WorkshopWithSeats } from "@/lib/catalog";
+import { getI18n, getT } from "@/i18n/server";
+import { formatDuration } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
 import { toParagraphs } from "@/lib/text";
 import { workshopEventsJsonLd } from "@/lib/seo";
 import { ReservationForm } from "@/components/forms/ReservationForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SITE_URL } from "@/lib/site";
+import { Price } from "@/components/currency/Price";
 
 type Params = Promise<{ slug: string }>;
 
@@ -31,8 +33,9 @@ async function getWorkshop(slug: string): Promise<WorkshopWithSeats | null> {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const w = await getWorkshop(slug);
-  if (!w) return { title: "Workshop bulunamadı" };
+  const [raw, t] = await Promise.all([getWorkshop(slug), getT()]);
+  if (!raw) return { title: t("Workshop bulunamadı") };
+  const w = localize(raw, t);
   const description = (w.shortDescription || w.description).slice(0, 160);
   return {
     title: w.title,
@@ -44,15 +47,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function WorkshopDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const w = await getWorkshop(slug);
-  if (!w) notFound();
+  const raw = await getWorkshop(slug);
+  if (!raw) notFound();
+  const { locale, t } = await getI18n();
+  const w = localize(raw, t);
   const business = await getSetting("business");
   const gallery = [w.coverImageUrl, ...w.gallery].filter(Boolean) as string[];
 
   return (
     <div className="container-page py-8 md:py-14">
-      <nav aria-label="Sayfa konumu" className="mb-6 text-xs text-ink/60">
-        <Link href="/workshoplar" className="hover:text-terracotta">← Tüm workshoplar</Link>
+      <nav aria-label={t("Sayfa konumu")} className="mb-6 text-xs text-ink/60">
+        <Link href="/workshoplar" className="hover:text-terracotta"><span className="rtl-flip" aria-hidden>←</span> {t("Tüm workshoplar")}</Link>
       </nav>
 
       <div className="grid gap-12 lg:grid-cols-12">
@@ -63,16 +68,16 @@ export default async function WorkshopDetailPage({ params }: { params: Params })
 
           <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div className="rounded-2xl bg-cream p-4">
-              <dt className="text-xs text-ink/55">Süre</dt>
-              <dd className="mt-1 font-semibold">{formatDuration(w.durationMinutes)}</dd>
+              <dt className="text-xs text-ink/55">{t("Süre")}</dt>
+              <dd className="mt-1 font-semibold">{formatDuration(w.durationMinutes, locale)}</dd>
             </div>
             <div className="rounded-2xl bg-cream p-4">
-              <dt className="text-xs text-ink/55">Kişi başı ücret</dt>
-              <dd className="mt-1 font-semibold">{formatPrice(w.priceCents, "Ücret için yazın")}</dd>
+              <dt className="text-xs text-ink/55">{t("Kişi başı ücret")}</dt>
+              <dd className="mt-1 font-semibold"><Price cents={w.priceCents} emptyLabel={t("Ücret için yazın")} showTry /></dd>
             </div>
             <div className="col-span-2 rounded-2xl bg-cream p-4 sm:col-span-1">
-              <dt className="text-xs text-ink/55">Yer</dt>
-              <dd className="mt-1 font-semibold">{business.city}, atölyemiz</dd>
+              <dt className="text-xs text-ink/55">{t("Yer")}</dt>
+              <dd className="mt-1 font-semibold">{t("{city}, atölyemiz", { city: business.city })}</dd>
             </div>
           </dl>
 
@@ -80,20 +85,20 @@ export default async function WorkshopDetailPage({ params }: { params: Params })
             <div className="mt-10 grid grid-cols-2 gap-3">
               {gallery.slice(0, 5).map((src, i) => (
                 <div key={src + i} className={`relative overflow-hidden rounded-2xl bg-sand ${i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"}`}>
-                  <Image src={src} alt={`${w.title} — fotoğraf ${i + 1}`} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" priority={i === 0} />
+                  <Image src={src} alt={`${w.title} — ${t("Fotoğraf {n}", { n: i + 1 })}`} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" priority={i === 0} />
                 </div>
               ))}
             </div>
           )}
 
           <div className="prose-mume mt-10">
-            <h2>Workshop hakkında</h2>
+            <h2>{t("Workshop hakkında")}</h2>
             {toParagraphs(w.description).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
             {w.includes.length > 0 && (
               <>
-                <h2>Neler dahil?</h2>
+                <h2>{t("Neler dahil?")}</h2>
                 <ul>
                   {w.includes.map((x) => (
                     <li key={x}>{x}</li>
@@ -106,7 +111,7 @@ export default async function WorkshopDetailPage({ params }: { params: Params })
 
         <aside data-reveal="right" className="lg:col-span-5">
           <div className="card p-6 md:p-8 lg:sticky lg:top-28" id="rezervasyon">
-            <h2 className="text-3xl">Yerinizi ayırtın</h2>
+            <h2 className="text-3xl">{t("Yerinizi ayırtın")}</h2>
             {w.sessions.length ? (
               <ReservationForm
                 priceCents={w.priceCents}
@@ -114,8 +119,8 @@ export default async function WorkshopDetailPage({ params }: { params: Params })
               />
             ) : (
               <p className="mt-4 text-ink/70">
-                Bu workshop için şu an açık tarih bulunmuyor. Yeni tarihler için Instagram hesabımızı takip edebilir veya{" "}
-                <Link href="/iletisim" className="text-terracotta underline">bize yazabilirsiniz</Link>.
+                {t("Bu workshop için şu an açık tarih bulunmuyor. Yeni tarihler için Instagram hesabımızı takip edebilir veya")}{" "}
+                <Link href="/iletisim" className="text-terracotta underline">{t("bize yazabilirsiniz")}</Link>.
               </p>
             )}
           </div>

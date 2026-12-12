@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { WorkshopWithSeats } from "@/lib/catalog";
-import { formatDateTime, formatDuration, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDuration } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { Price } from "@/components/currency/Price";
 
-export function WorkshopCard({ workshop }: { workshop: WorkshopWithSeats }) {
+export async function WorkshopCard({ workshop }: { workshop: WorkshopWithSeats }) {
+  const { locale, t } = await getI18n();
   const next = workshop.sessions.find((s) => s.seatsLeft > 0) ?? workshop.sessions[0];
   return (
     <article className="card group grid overflow-hidden md:grid-cols-2">
@@ -22,32 +25,32 @@ export function WorkshopCard({ workshop }: { workshop: WorkshopWithSeats }) {
         {workshop.shortDescription && <p className="text-ink/75">{workshop.shortDescription}</p>}
         <dl className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <dt className="text-ink/55">Süre</dt>
-            <dd className="font-semibold">{formatDuration(workshop.durationMinutes)}</dd>
+            <dt className="text-ink/55">{t("Süre")}</dt>
+            <dd className="font-semibold">{formatDuration(workshop.durationMinutes, locale)}</dd>
           </div>
           <div>
-            <dt className="text-ink/55">Kişi başı</dt>
-            <dd className="font-semibold">{formatPrice(workshop.priceCents, "Ücret için yazın")}</dd>
+            <dt className="text-ink/55">{t("Kişi başı")}</dt>
+            <dd className="font-semibold"><Price cents={workshop.priceCents} emptyLabel={t("Ücret için yazın")} /></dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-ink/55">Sıradaki tarih</dt>
+            <dt className="text-ink/55">{t("Sıradaki tarih")}</dt>
             <dd className="font-semibold">
               {next ? (
                 <>
-                  {formatDateTime(next.startsAt)}{" "}
+                  {formatDateTime(next.startsAt, locale)}{" "}
                   <span className={next.seatsLeft > 0 ? "text-sage" : "text-terracotta"}>
-                    · {next.seatsLeft > 0 ? `${next.seatsLeft} kişilik yer var` : "Dolu"}
+                    · {next.seatsLeft > 0 ? t("{n} kişilik yer var", { n: next.seatsLeft }) : t("Dolu")}
                   </span>
                 </>
               ) : (
-                "Yeni tarihler yakında"
+                t("Yeni tarihler yakında")
               )}
             </dd>
           </div>
         </dl>
         <div className="mt-auto pt-2">
           <Link href={`/workshoplar/${workshop.slug}`} className="btn-primary">
-            {next ? "Tarih Seç ve Yer Ayırt" : "Detayları Gör"}
+            {next ? t("Tarih Seç ve Yer Ayırt") : t("Detayları Gör")}
           </Link>
         </div>
       </div>
